@@ -652,11 +652,7 @@ fun MusicWidget(
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = when {
-                        !media.hasAccess -> stringResource(R.string.music_enable_access)
-                        media.artist.isNotBlank() -> media.artist
-                        else -> "Apple Music • Spotify"
-                    },
+                    text = media.artist.ifBlank { "Spotify • YouTube Music • Apple Music" },
                     color = StandByColors.TextSecondary,
                     fontSize = 13.sp,
                     maxLines = 2,

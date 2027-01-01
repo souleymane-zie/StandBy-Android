@@ -20,7 +20,7 @@ Balayage vertical indépendant sur la moitié gauche et droite, rotation intelli
 - Calendrier mensuel (grille avec pastille rouge sur aujourd'hui)
 - Rappels interactifs (cases à cocher Apple + ajout rapide)
 - Batterie & Charge (anneau de progression, source AC/USB/Sans-fil, température)
-- Lecture en cours / Musique (contrôles via `MediaSessionManager`)
+- Lecture en cours / Musique (contrôles universels sans permission via `AudioManager` media keys)
 - Minuteur / Pomodoro (presets 5m, 15m, 25m + anneau de progression)
 - Horloge mondiale (3 villes comparées avec cadrans miniatures)
 - Bourse / Watchlist (courbes sparkline vert/rouge)
@@ -40,13 +40,13 @@ Balayage vertical entre les styles + **appui long** pour ouvrir la palette de co
 5. **Flottante** (chiffres 3D flottants avec ombre douce)
 6. **À volets (Flip)** (cartes mécaniques animées)
 
-### 4. Fonctionnalités système & confort OLED
+### 4. Fonctionnalités système, confidentialité & confort OLED
 - **Mode nuit rouge OLED** : filtre matriciel de luminance rouge pur (`G=0, B=0`) activable automatiquement via le capteur de lumière ambiante (avec hystérésis anti-scintillement), par horaire programmé, toujours actif ou désactivé.
 - **Protection anti-marquage OLED** : décalage imperceptible périodique des pixels (±5dp).
 - **Écran de veille Android (`DreamService`)** : sélectionnable dans *Paramètres → Affichage → Écran de veille*.
-- **Lancement automatique en charge + paysage** : service optionnel via accéléromètre.
 - **Activités en direct (Live Activities)** : pilule Dynamic Island en haut + carte agrandie (Minuteur / Musique) + animation circulaire MagSafe au branchement.
-- **Bannières de notification plein écran** avec option de confidentialité *Aperçu au toucher uniquement*.
+- **Bannières de notification plein écran (aperçu)** avec option de confidentialité *Aperçu au toucher uniquement*.
+- **Compatibilité Google Play Protect (`v1.0.1`)** : aucune permission sensible (`NotificationListenerService`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE_SPECIAL_USE`, `ACCESS_FINE_LOCATION` supprimées) — uniquement 4 permissions minimales (`INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_COARSE_LOCATION`, `READ_CALENDAR`) et APK signé avec un certificat Release dédié (`CN=StandBy Android`).
 - **Localisation complète** : Anglais (`values`) et Français (`values-fr`).
 
 ---
@@ -58,14 +58,13 @@ app/src/main/java/com/standby/ios/
 ├── data/
 │   ├── model/StandByModels.kt              # Modèles, enums, valeurs par défaut
 │   ├── preferences/StandByPreferencesRepository.kt  # DataStore (toutes préférences + cache météo)
-│   ├── weather/WeatherRepository.kt        # Open-Meteo (météo + recherche de ville + GPS)
-│   └── system/SystemDataProviders.kt       # ClockGeometry, SolarCalculator, NightModeEvaluator, Batterie, Capteur lux, Calendrier
+│   ├── weather/WeatherRepository.kt        # Open-Meteo (météo + recherche de ville + localisation approx.)
+│   └── system/
+│       ├── SystemDataProviders.kt          # ClockGeometry, SolarCalculator, NightModeEvaluator, Batterie, Capteur lux, Calendrier
+│       └── MediaControlHelper.kt           # Contrôle média sans permission (AudioManager) & aperçu bannières
 ├── service/
 │   ├── DreamLifecycleOwner.kt              # Pont Lifecycle/SavedState pour Compose dans DreamService
-│   ├── StandByDreamService.kt              # Écran de veille Android interactif
-│   ├── StandByNotificationListener.kt      # Contrôle média & notifications plein écran
-│   ├── PowerConnectionReceiver.kt          # Détection chargeur branché
-│   └── ChargingMonitorService.kt           # Moniteur paysage en charge
+│   └── StandByDreamService.kt              # Écran de veille Android interactif
 ├── viewmodel/StandByViewModel.kt           # Ticker horloge 30fps/4fps, météo, minuteur, état global
 └── ui/
     ├── theme/StandByTheme.kt               # OLED black, filtre rouge nuit, décalage anti-burn-in

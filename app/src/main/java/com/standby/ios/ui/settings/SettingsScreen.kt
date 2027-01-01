@@ -46,12 +46,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.standby.ios.R
 import com.standby.ios.data.model.NightModeMode
-import com.standby.ios.service.ChargingMonitorService
-import com.standby.ios.service.StandByLiveBridge
 import com.standby.ios.ui.theme.StandByColors
 import com.standby.ios.viewmodel.StandByViewModel
 
@@ -70,7 +67,6 @@ fun SettingsScreen(
     val ambientLux by viewModel.ambientLux.collectAsStateWithLifecycle()
 
     var cityQuery by remember { mutableStateOf("") }
-    val hasNotifAccess = StandByLiveBridge.isNotificationAccessGranted(context)
     val sampleTitle = stringResource(R.string.notification_sample_title)
     val sampleBody = stringResource(R.string.notification_sample_body)
 
@@ -339,30 +335,6 @@ fun SettingsScreen(
                 badge = stringResource(R.string.open),
                 onClick = {
                     runCatching { context.startActivity(Intent(Settings.ACTION_DREAM_SETTINGS)) }
-                }
-            )
-            Divider()
-            ActionRow(
-                title = stringResource(R.string.setting_notification_access),
-                subtitle = stringResource(R.string.setting_notification_access_desc),
-                badge = if (hasNotifAccess) stringResource(R.string.granted) else stringResource(R.string.open),
-                onClick = {
-                    runCatching { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
-                }
-            )
-            Divider()
-            ToggleRow(
-                title = stringResource(R.string.setting_auto_launch),
-                subtitle = stringResource(R.string.setting_auto_launch_desc),
-                checked = settings.autoLaunchOnCharge,
-                onCheckedChange = { enabled ->
-                    viewModel.setAutoLaunchOnCharge(enabled)
-                    val svc = Intent(context, ChargingMonitorService::class.java)
-                    if (enabled) {
-                        runCatching { ContextCompat.startForegroundService(context, svc) }
-                    } else {
-                        context.stopService(svc)
-                    }
                 }
             )
             Divider()

@@ -64,13 +64,9 @@ object WeatherMapper {
 class WeatherRepository(private val context: Context) {
 
     fun hasLocationPermission(): Boolean {
-        val fine = ContextCompat.checkSelfPermission(
-            context, android.Manifest.permission.ACCESS_FINE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-        val coarse = ContextCompat.checkSelfPermission(
+        return ContextCompat.checkSelfPermission(
             context, android.Manifest.permission.ACCESS_COARSE_LOCATION
         ) == PackageManager.PERMISSION_GRANTED
-        return fine || coarse
     }
 
     @SuppressLint("MissingPermission")
@@ -78,9 +74,9 @@ class WeatherRepository(private val context: Context) {
         if (!hasLocationPermission()) return null
         val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return null
         val providers = listOf(
-            LocationManager.GPS_PROVIDER,
             LocationManager.NETWORK_PROVIDER,
-            LocationManager.PASSIVE_PROVIDER
+            LocationManager.PASSIVE_PROVIDER,
+            LocationManager.GPS_PROVIDER
         )
         var best: Location? = null
         for (provider in providers) {

@@ -26,8 +26,30 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
-      - name: Run unit tests and build release APK
+      - name: Decode release keystore
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -z "${ANDROID_KEYSTORE_B64}" ]; then
+            echo "ERROR: ANDROID_KEYSTORE_B64 secret is missing" >&2
+            exit 1
+          fi
+          echo "${ANDROID_KEYSTORE_B64}" | base64 --decode > "${RUNNER_TEMP}/standby-release.jks"
+          chmod 600 "${RUNNER_TEMP}/standby-release.jks"
+
+      - name: Run unit tests and build signed release APK
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/standby-release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew testDebugUnitTest assembleRelease --stacktrace
+
+      - name: Verify APK signature and permissions
+        run: |
+          BUILD_TOOLS="$(ls -d "${ANDROID_HOME}/build-tools/"* | sort -V | tail -n 1)"
+          "${BUILD_TOOLS}/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk
+          "${BUILD_TOOLS}/aapt2" dump permissions app/build/outputs/apk/release/app-release.apk
 
       - name: Prepare release asset and checksum
         run: |
@@ -39,33 +61,38 @@ jobs:
           echo "APK_NAME=${APK}" >> "${GITHUB_ENV}"
           echo "APK_SHA256=${SHA256}" >> "${GITHUB_ENV}"
 
+      - name: Cleanup keystore
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/standby-release.jks"
+
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cat <<EOF > release_notes.md
-          Version **${GITHUB_REF_NAME}** de **StandBy Android** (Kotlin + Jetpack Compose) reproduisant fidèlement le mode *En veille* (**StandBy**) d'Apple iOS 17/18 sur écran noir pur OLED (\`#000000\`).
+          Version **${GITHUB_REF_NAME}** de **StandBy Android** (Kotlin + Jetpack Compose) — édition **compatible Google Play Protect** et signée avec un certificat Release dédié.
 
-          ### Fonctionnalités incluses
-          - **Écran Widgets (deux piles intelligentes / Smart Stacks)** :
-            - Par défaut : **Horloge analogique Apple** à gauche (4 cadrans : Classique, Minimal, Romain, Chrono + trotteuse fluide orange personnalisable) et **Météo Apple** à droite (en direct via Open-Meteo, recherche de ville sans clé API, flèche GPS).
-            - Rotation intelligente et personnalisation par appui long : Horloge numérique, Météo horaire, Calendrier Android, Calendrier mensuel, Rappels interactifs, Batterie, Lecture en cours / Musique (\`MediaSessionManager\`), Minuteur Pomodoro, Horloge mondiale et Bourse.
-          - **Écran Photos** : galerie personnelle via Android Photo Picker (diaporama + effet Ken Burns) et 4 thèmes procéduraux (Nature, Coucher de soleil, Aurore, Minuit).
-          - **Écran Horloges plein écran (6 styles)** : Numérique, Analogique, Monde (carte du monde pointillée + terminateur solaire jour/nuit en temps réel), Solaire, Flottante (3D) et À volets (\`Flip\`).
-          - **Intégration Android & confort OLED** :
-            - **Mode nuit rouge OLED** (\`G=0, B=0\`) automatique via capteur de luminosité ambiante (avec hystérésis), programmé ou manuel.
-            - **Écran de veille Android (\`DreamService\`)** + lancement auto optionnel en charge et paysage.
-            - **Activités en direct (Live Activities)**, **animation de charge MagSafe**, **notifications plein écran** (*Aperçu au toucher uniquement*).
-            - Protection anti-marquage OLED et traductions **FR / EN**.
+          ### Correctifs Play Protect (${GITHUB_REF_NAME})
+          - Suppression des permissions et services sensibles déclenchant le blocage antifraude strict : \`BIND_NOTIFICATION_LISTENER_SERVICE\`, \`RECEIVE_BOOT_COMPLETED\`, \`FOREGROUND_SERVICE_SPECIAL_USE\`, \`POST_NOTIFICATIONS\`, \`WAKE_LOCK\` et \`ACCESS_FINE_LOCATION\`.
+          - Contrôles média universels **sans aucune permission** via \`AudioManager\` media keys (Lecture/Pause, Suivant, Précédent).
+          - Uniquement **4 permissions minimales** : \`INTERNET\`, \`ACCESS_NETWORK_STATE\`, \`ACCESS_COARSE_LOCATION\` (météo locale) et \`READ_CALENDAR\` (événements).
+          - Identifiant de package propre : \`com.souleymane.standby\`.
+          - Signature par certificat **RSA 2048 bits** dédié (\`CN=StandBy Android\`), remplaçant la clé de debug générique \`Android Debug\`.
 
-          ### Installation sur Android
-          1. Téléchargez **\`${APK_NAME}\`** ci-dessous.
-          2. Sur votre téléphone Android (8.0 / API 26+), autorisez l'installation depuis des *Sources inconnues* si demandé, puis installez l'APK.
-          3. Ouvrez **StandBy**, touchez l'écran → **Réglages** → **Définir comme écran de veille Android**, puis sélectionnez **StandBy Display**.
-          4. *(Optionnel)* Accordez l'accès aux notifications (musique/bannières), à la localisation (météo locale, option \`°F\`/\`°C\`) et au calendrier.
+          ### Toutes les fonctionnalités Apple StandBy incluses
+          - **Écran Widgets (deux Smart Stacks)** : Horloge analogique Apple (4 cadrans) + Météo Apple en direct (Open-Meteo), Horloge numérique, Météo horaire, Calendrier, Calendrier mensuel, Rappels, Batterie, Musique, Minuteur Pomodoro, Horloge mondiale et Bourse.
+          - **Écran Photos** : galerie Android Photo Picker (diaporama + Ken Burns) et 4 thèmes procéduraux (Nature, Coucher de soleil, Aurore, Minuit).
+          - **Écran Horloges plein écran (6 styles)** : Numérique, Analogique, Monde (terminateur solaire temps réel), Solaire, Flottante (3D) et À volets (\`Flip\`).
+          - **Mode nuit rouge OLED** (\`G=0, B=0\`), protection anti-marquage OLED, **écran de veille Android (\`DreamService\`)**, Live Activities et animation de charge MagSafe.
+
+          ### Installation sur Android (8.0+)
+          1. *(Si \`v1.0.0\` était installée)* Désinstallez l'ancienne version (\`com.standby.ios\`).
+          2. Téléchargez **\`${APK_NAME}\`** ci-dessous et installez-le.
+          3. Comme l'APK est distribué hors Google Play Store, Android peut afficher l'avertissement standard *« Développeur inconnu »* : touchez **Plus de détails → Installer quand même**.
+          4. Ouvrez **StandBy**, touchez l'écran → **Réglages** → **Définir comme écran de veille Android** → **StandBy Display**.
 
           ### Vérification du fichier
-          - **Fichier** : \`${APK_NAME}\` (release signée avec le keystore de test Android pour installation directe)
+          - **Fichier** : \`${APK_NAME}\`
           - **SHA-256** : \`${APK_SHA256}\`
           EOF
 

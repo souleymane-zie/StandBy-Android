@@ -23,9 +23,9 @@ import com.standby.ios.data.preferences.StandByPreferencesRepository
 import com.standby.ios.data.system.AmbientLightMonitor
 import com.standby.ios.data.system.BatteryMonitor
 import com.standby.ios.data.system.CalendarProviderReader
+import com.standby.ios.data.system.MediaControlHelper
 import com.standby.ios.data.system.NightModeEvaluator
 import com.standby.ios.data.weather.WeatherRepository
-import com.standby.ios.service.StandByLiveBridge
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,6 +45,7 @@ class StandByViewModel(application: Application) : AndroidViewModel(application)
     private val batteryMonitor = BatteryMonitor(application)
     private val lightMonitor = AmbientLightMonitor(application)
     private val calendarReader = CalendarProviderReader(application)
+    private val mediaHelper = MediaControlHelper(application)
 
     private val _settings = MutableStateFlow(StandBySettings())
     val settings: StateFlow<StandBySettings> = _settings.asStateFlow()
@@ -79,8 +80,8 @@ class StandByViewModel(application: Application) : AndroidViewModel(application)
     private val _timer = MutableStateFlow(TimerState())
     val timer: StateFlow<TimerState> = _timer.asStateFlow()
 
-    val mediaState: StateFlow<MediaPlaybackState> = StandByLiveBridge.mediaState
-    val latestNotification: StateFlow<StandByNotification?> = StandByLiveBridge.latestNotification
+    val mediaState: StateFlow<MediaPlaybackState> = mediaHelper.mediaState
+    val latestNotification: StateFlow<StandByNotification?> = mediaHelper.latestNotification
 
     private val _showChargingSplash = MutableStateFlow(false)
     val showChargingSplash: StateFlow<Boolean> = _showChargingSplash.asStateFlow()
@@ -130,6 +131,12 @@ class StandByViewModel(application: Application) : AndroidViewModel(application)
                 _nowMillis.value = System.currentTimeMillis()
                 val smooth = _settings.value.smoothSweep
                 delay(if (smooth) 33L else 250L)
+            }
+        }
+        viewModelScope.launch {
+            while (isActive) {
+                mediaHelper.refreshPlaybackState()
+                delay(1000L)
             }
         }
         viewModelScope.launch {
@@ -437,7 +444,7 @@ class StandByViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun triggerSampleNotification(title: String, body: String) {
-        StandByLiveBridge.postNotification(
+        mediaHelper.postNotification(
             StandByNotification(
                 id = "sample-${System.currentTimeMillis()}",
                 appName = "Messages",
@@ -449,9 +456,9 @@ class StandByViewModel(application: Application) : AndroidViewModel(application)
         )
     }
 
-    fun revealNotification() = StandByLiveBridge.revealNotification()
-    fun dismissNotification() = StandByLiveBridge.dismissNotification()
-    fun mediaPlayPause() = StandByLiveBridge.playPause()
-    fun mediaNext() = StandByLiveBridge.nextTrack()
-    fun mediaPrevious() = StandByLiveBridge.previousTrack()
+    fun revealNotification() = mediaHelper.revealNotification()
+    fun dismissNotification() = mediaHelper.dismissNotification()
+    fun mediaPlayPause() = mediaHelper.playPause()
+    fun mediaNext() = mediaHelper.nextTrack()
+    fun mediaPrevious() = mediaHelper.previousTrack()
 }

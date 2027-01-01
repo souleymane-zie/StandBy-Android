@@ -1,7 +1,6 @@
 package com.standby.ios.ui
 
 import android.content.Intent
-import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -167,14 +166,7 @@ fun StandByRootScreen(
                     onMediaPlayPause = viewModel::mediaPlayPause,
                     onMediaNext = viewModel::mediaNext,
                     onMediaPrev = viewModel::mediaPrevious,
-                    onOpenNotificationAccess = {
-                        runCatching {
-                            context.startActivity(
-                                Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            )
-                        }
-                    }
+                    onOpenNotificationAccess = {}
                 )
                 StandByPage.PHOTOS -> PhotosStandByScreen(
                     settings = settings,
