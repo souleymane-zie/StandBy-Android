@@ -448,12 +448,40 @@ fun NotificationPreviewBanner(
 }
 
 @Composable
+fun clockStyleLabel(style: ClockStyle): String = when (style) {
+    ClockStyle.DIGITAL -> stringResource(R.string.clock_digital)
+    ClockStyle.ANALOG -> stringResource(R.string.clock_analog)
+    ClockStyle.WORLD -> stringResource(R.string.clock_world)
+    ClockStyle.SOLAR -> stringResource(R.string.clock_solar)
+    ClockStyle.FLOAT -> stringResource(R.string.clock_float)
+    ClockStyle.MINIMAL_MONO -> stringResource(R.string.clock_minimal_mono)
+    ClockStyle.LIQUID_GLASS -> stringResource(R.string.clock_liquid_glass)
+    ClockStyle.NUMERALS_DUO -> stringResource(R.string.clock_numerals_duo)
+    ClockStyle.METROPOLITAN -> stringResource(R.string.clock_metropolitan)
+    ClockStyle.FLIP -> stringResource(R.string.clock_flip)
+}
+
+@Composable
+fun analogDialLabel(dial: AnalogDialStyle): String = when (dial) {
+    AnalogDialStyle.CLASSIC_APPLE -> stringResource(R.string.dial_classic)
+    AnalogDialStyle.CALIFORNIA -> stringResource(R.string.dial_california)
+    AnalogDialStyle.ROMAN_NOIR -> stringResource(R.string.dial_roman)
+    AnalogDialStyle.MINIMAL_TICKS -> stringResource(R.string.dial_minimal)
+    AnalogDialStyle.CHRONO_CLEAN -> stringResource(R.string.dial_chrono)
+    AnalogDialStyle.ARABIC_INDIC -> stringResource(R.string.dial_arabic_indic)
+}
+
+@Composable
 fun ClockCustomizationBar(
     style: ClockStyle,
     currentAccent: ClockAccentColor,
     analogDialStyle: AnalogDialStyle,
+    analogLightAppearance: Boolean,
+    liquidGlassVariant: com.standby.ios.data.model.LiquidGlassVariant,
     onSelectColor: (ClockAccentColor) -> Unit,
     onSelectDial: (AnalogDialStyle) -> Unit,
+    onSelectAnalogLight: (Boolean) -> Unit,
+    onSelectLiquidGlassVariant: (com.standby.ios.data.model.LiquidGlassVariant) -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -471,7 +499,7 @@ fun ClockCustomizationBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = stringResource(R.string.color_label),
+                text = "${clockStyleLabel(style)}  •  ${stringResource(R.string.color_label)}",
                 color = Color.White,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold
@@ -514,15 +542,10 @@ fun ClockCustomizationBar(
         if (style == ClockStyle.ANALOG) {
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 AnalogDialStyle.entries.forEach { dial ->
-                    val label = when (dial) {
-                        AnalogDialStyle.CLASSIC_APPLE -> stringResource(R.string.dial_classic)
-                        AnalogDialStyle.MINIMAL_TICKS -> stringResource(R.string.dial_minimal)
-                        AnalogDialStyle.ROMAN_NOIR -> stringResource(R.string.dial_roman)
-                        AnalogDialStyle.CHRONO_CLEAN -> stringResource(R.string.dial_chrono)
-                    }
                     val selected = dial == analogDialStyle
                     Box(
                         modifier = Modifier
@@ -532,7 +555,46 @@ fun ClockCustomizationBar(
                             .padding(horizontal = 14.dp, vertical = 8.dp)
                     ) {
                         Text(
-                            text = label,
+                            text = analogDialLabel(dial),
+                            color = if (selected) Color.Black else Color.White,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.width(6.dp))
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(if (!analogLightAppearance) StandByColors.AppleOrange else Color.White.copy(alpha = 0.12f))
+                        .clickable { onSelectAnalogLight(!analogLightAppearance) }
+                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                ) {
+                    Text(
+                        text = if (analogLightAppearance) stringResource(R.string.appearance_light)
+                        else stringResource(R.string.appearance_dark),
+                        color = if (!analogLightAppearance) Color.Black else Color.White,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+
+        if (style == ClockStyle.LIQUID_GLASS) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                com.standby.ios.data.model.LiquidGlassVariant.entries.forEach { v ->
+                    val selected = v == liquidGlassVariant
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(if (selected) Color.White else Color.White.copy(alpha = 0.12f))
+                            .clickable { onSelectLiquidGlassVariant(v) }
+                            .padding(horizontal = 14.dp, vertical = 8.dp)
+                    ) {
+                        Text(
+                            text = if (v == com.standby.ios.data.model.LiquidGlassVariant.CLEAR)
+                                stringResource(R.string.glass_clear) else stringResource(R.string.glass_tinted),
                             color = if (selected) Color.Black else Color.White,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold
@@ -689,14 +751,11 @@ fun StackEditorOverlay(
             // Quick Analog dial & second hand customization if present
             if (WidgetType.ANALOG_CLOCK in stack) {
                 Text(stringResource(R.string.dial_style_label), color = StandByColors.TextSecondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     AnalogDialStyle.entries.forEach { dial ->
-                        val label = when (dial) {
-                            AnalogDialStyle.CLASSIC_APPLE -> stringResource(R.string.dial_classic)
-                            AnalogDialStyle.MINIMAL_TICKS -> stringResource(R.string.dial_minimal)
-                            AnalogDialStyle.ROMAN_NOIR -> stringResource(R.string.dial_roman)
-                            AnalogDialStyle.CHRONO_CLEAN -> stringResource(R.string.dial_chrono)
-                        }
                         val selected = dial == analogDialStyle
                         Box(
                             modifier = Modifier
@@ -705,7 +764,7 @@ fun StackEditorOverlay(
                                 .clickable { onSelectDialStyle(dial) }
                                 .padding(horizontal = 12.dp, vertical = 6.dp)
                         ) {
-                            Text(label, color = if (selected) Color.Black else Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(analogDialLabel(dial), color = if (selected) Color.Black else Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }

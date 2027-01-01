@@ -582,9 +582,15 @@ fun BatteryWidget(
             fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold
         )
+        val extraInfo = buildList {
+            if (battery.temperatureCelsius > 0f) add("${battery.temperatureCelsius}°C")
+            if (battery.plugLabel.isNotEmpty() && battery.isCharging) add(battery.plugLabel)
+            battery.chargeTimeRemainingMinutes?.let { mins ->
+                add(stringResource(R.string.battery_time_left, mins))
+            }
+        }.joinToString(" • ")
         Text(
-            text = "${battery.temperatureCelsius}°C" +
-                if (battery.plugLabel.isNotEmpty() && battery.isCharging) " • ${battery.plugLabel}" else "",
+            text = extraInfo,
             color = StandByColors.TextSecondary,
             fontSize = 13.sp
         )
@@ -896,23 +902,38 @@ fun WorldClockWidget(
 
 @Composable
 fun StocksWidget(
-    quotes: List<StockQuote> = StockQuote.defaults,
+    stocksState: com.standby.ios.data.model.StocksState,
+    onRefresh: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
+            .clickable(onClick = onRefresh)
             .padding(horizontal = 22.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.SpaceEvenly
     ) {
-        quotes.take(3).forEach { q ->
+        if (stocksState.quotes.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(
+                    text = if (stocksState.isLoading) stringResource(R.string.stocks_loading)
+                    else stringResource(R.string.stocks_unavailable),
+                    color = StandByColors.TextSecondary,
+                    fontSize = 15.sp,
+                    textAlign = TextAlign.Center
+                )
+            }
+            return@Column
+        }
+
+        stocksState.quotes.take(4).forEach { q ->
             val color = if (q.isPositive) StandByColors.AppleGreen else StandByColors.AppleRed
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
                     .background(StandByColors.SurfaceCard)
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -920,19 +941,23 @@ fun StocksWidget(
                     Text(
                         text = q.symbol,
                         color = Color.White,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = q.name,
                         color = StandByColors.TextSecondary,
-                        fontSize = 12.sp
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
                 Canvas(
                     modifier = Modifier
-                        .width(56.dp)
-                        .height(26.dp)
+                        .width(52.dp)
+                        .height(24.dp)
                         .padding(horizontal = 4.dp)
                 ) {
                     if (q.sparkline.size > 1) {
@@ -955,7 +980,7 @@ fun StocksWidget(
                     Text(
                         text = q.price,
                         color = Color.White,
-                        fontSize = 15.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         style = TextStyle(fontFeatureSettings = "tnum")
                     )

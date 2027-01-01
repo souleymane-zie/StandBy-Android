@@ -64,9 +64,12 @@ fun SettingsScreen(
     val hasLocation by viewModel.hasLocationPermission.collectAsStateWithLifecycle()
     val hasCalendar by viewModel.hasCalendarPermission.collectAsStateWithLifecycle()
     val searchResults by viewModel.citySearchResults.collectAsStateWithLifecycle()
+    val worldResults by viewModel.worldCitySearchResults.collectAsStateWithLifecycle()
     val ambientLux by viewModel.ambientLux.collectAsStateWithLifecycle()
 
     var cityQuery by remember { mutableStateOf("") }
+    var worldQuery by remember { mutableStateOf("") }
+    var stockDraft by remember { mutableStateOf("") }
     val sampleTitle = stringResource(R.string.notification_sample_title)
     val sampleBody = stringResource(R.string.notification_sample_body)
 
@@ -324,6 +327,170 @@ fun SettingsScreen(
                     onBack()
                 }
             )
+        }
+
+        // Photos Clock Position Section
+        SectionHeader(stringResource(R.string.photo_pos_label))
+        SettingsCard {
+            val positions = listOf(
+                com.standby.ios.data.model.PhotoClockPosition.TOP_RIGHT to stringResource(R.string.photo_pos_top_right),
+                com.standby.ios.data.model.PhotoClockPosition.TOP_LEFT to stringResource(R.string.photo_pos_top_left),
+                com.standby.ios.data.model.PhotoClockPosition.CENTER to stringResource(R.string.photo_pos_center),
+                com.standby.ios.data.model.PhotoClockPosition.HIDDEN to stringResource(R.string.photo_pos_hidden)
+            )
+            positions.forEachIndexed { idx, (pos, label) ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { viewModel.setPhotoClockPosition(pos) }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(label, color = Color.White, fontSize = 15.sp)
+                    Text(
+                        text = if (settings.photoClockPosition == pos) "✓" else "",
+                        color = StandByColors.AppleOrange,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                if (idx < positions.lastIndex) Divider()
+            }
+        }
+
+        // Stocks & Crypto Section
+        SectionHeader(stringResource(R.string.section_stocks))
+        SettingsCard {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedTextField(
+                        value = stockDraft,
+                        onValueChange = { stockDraft = it },
+                        placeholder = { Text(stringResource(R.string.stocks_add_symbol), fontSize = 13.sp) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Button(
+                        onClick = {
+                            viewModel.addStockSymbol(stockDraft)
+                            stockDraft = ""
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = StandByColors.AppleGreen)
+                    ) {
+                        Text(stringResource(R.string.add), color = Color.Black, fontWeight = FontWeight.Bold)
+                    }
+                }
+                settings.stockSymbols.forEach { sym ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color.White.copy(alpha = 0.06f))
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(sym, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        if (settings.stockSymbols.size > 1) {
+                            Text(
+                                text = "✕",
+                                color = StandByColors.AppleRed,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier
+                                    .clickable { viewModel.removeStockSymbol(sym) }
+                                    .padding(horizontal = 6.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // World Clock Cities Section
+        SectionHeader(stringResource(R.string.section_world_clocks))
+        SettingsCard {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedTextField(
+                        value = worldQuery,
+                        onValueChange = { worldQuery = it },
+                        placeholder = { Text(stringResource(R.string.world_add_city_hint), fontSize = 13.sp) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Button(
+                        onClick = { viewModel.searchWorldCities(worldQuery) },
+                        colors = ButtonDefaults.buttonColors(containerColor = StandByColors.AppleBlue)
+                    ) {
+                        Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search))
+                    }
+                }
+                if (worldResults.isNotEmpty()) {
+                    worldResults.forEach { res ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(StandByColors.AppleBlue.copy(alpha = 0.16f))
+                                .clickable {
+                                    viewModel.addWorldCity(res)
+                                    worldQuery = ""
+                                }
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "+ " + listOf(res.name, res.region, res.country)
+                                    .filter { it.isNotBlank() }
+                                    .joinToString(", "),
+                                color = Color.White,
+                                fontSize = 14.sp
+                            )
+                        }
+                    }
+                }
+                settings.worldCities.forEach { c ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color.White.copy(alpha = 0.06f))
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text(c.name, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            Text(c.timeZoneId, color = StandByColors.TextSecondary, fontSize = 11.sp)
+                        }
+                        if (settings.worldCities.size > 1) {
+                            Text(
+                                text = "✕",
+                                color = StandByColors.AppleRed,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier
+                                    .clickable { viewModel.removeWorldCity(c.id) }
+                                    .padding(horizontal = 6.dp)
+                            )
+                        }
+                    }
+                }
+            }
         }
 
         // System Integration Section

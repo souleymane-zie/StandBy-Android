@@ -53,12 +53,14 @@ fun DualWidgetsScreen(
     hasCalendarPermission: Boolean,
     timer: TimerState,
     media: MediaPlaybackState,
+    stocksState: com.standby.ios.data.model.StocksState,
     onTapScreen: () -> Unit,
     onLongPressLeft: () -> Unit,
     onLongPressRight: () -> Unit,
     onLeftIndexChanged: (Int) -> Unit,
     onRightIndexChanged: (Int) -> Unit,
     onRefreshWeather: () -> Unit,
+    onRefreshStocks: () -> Unit,
     onRequestCalendarPermission: () -> Unit,
     onToggleReminder: (String) -> Unit,
     onTimerToggle: () -> Unit,
@@ -165,7 +167,9 @@ fun DualWidgetsScreen(
                     hasCalendarPermission = hasCalendarPermission,
                     timer = timer,
                     media = media,
+                    stocksState = stocksState,
                     onRefreshWeather = onRefreshWeather,
+                    onRefreshStocks = onRefreshStocks,
                     onRequestCalendarPermission = onRequestCalendarPermission,
                     onToggleReminder = onToggleReminder,
                     onTimerToggle = onTimerToggle,
@@ -213,7 +217,9 @@ fun DualWidgetsScreen(
                     hasCalendarPermission = hasCalendarPermission,
                     timer = timer,
                     media = media,
+                    stocksState = stocksState,
                     onRefreshWeather = onRefreshWeather,
+                    onRefreshStocks = onRefreshStocks,
                     onRequestCalendarPermission = onRequestCalendarPermission,
                     onToggleReminder = onToggleReminder,
                     onTimerToggle = onTimerToggle,
@@ -248,7 +254,9 @@ private fun WidgetSlot(
     hasCalendarPermission: Boolean,
     timer: TimerState,
     media: MediaPlaybackState,
+    stocksState: com.standby.ios.data.model.StocksState,
     onRefreshWeather: () -> Unit,
+    onRefreshStocks: () -> Unit,
     onRequestCalendarPermission: () -> Unit,
     onToggleReminder: (String) -> Unit,
     onTimerToggle: () -> Unit,
@@ -264,7 +272,8 @@ private fun WidgetSlot(
             epochMillis = epochMillis,
             dialStyle = settings.analogDialStyle,
             secondHandColor = settings.analogSecondColor.primary,
-            smoothSweep = settings.smoothSweep
+            smoothSweep = settings.smoothSweep,
+            lightAppearance = settings.analogLightAppearance
         )
         WidgetType.WEATHER_CURRENT -> AppleWeatherWidget(
             weather = weather,
@@ -315,7 +324,10 @@ private fun WidgetSlot(
             use24Hour = settings.use24Hour,
             accentColor = settings.analogSecondColor.primary
         )
-        WidgetType.STOCKS -> StocksWidget()
+        WidgetType.STOCKS -> StocksWidget(
+            stocksState = stocksState,
+            onRefresh = onRefreshStocks
+        )
     }
 }
 

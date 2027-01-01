@@ -86,6 +86,8 @@ fun StandByRootScreen(
     val hasCalendarPermission by viewModel.hasCalendarPermission.collectAsStateWithLifecycle()
     val timer by viewModel.timer.collectAsStateWithLifecycle()
     val media by viewModel.mediaState.collectAsStateWithLifecycle()
+    val stocksState by viewModel.stocksState.collectAsStateWithLifecycle()
+    val nextAlarmMillis by viewModel.nextAlarmMillis.collectAsStateWithLifecycle()
     val latestNotification by viewModel.latestNotification.collectAsStateWithLifecycle()
     val showChargingSplash by viewModel.showChargingSplash.collectAsStateWithLifecycle()
 
@@ -152,12 +154,14 @@ fun StandByRootScreen(
                     hasCalendarPermission = hasCalendarPermission,
                     timer = timer,
                     media = media,
+                    stocksState = stocksState,
                     onTapScreen = { hudVisible = !hudVisible },
                     onLongPressLeft = { editingLeftStack = true },
                     onLongPressRight = { editingRightStack = true },
                     onLeftIndexChanged = viewModel::setLeftIndex,
                     onRightIndexChanged = viewModel::setRightIndex,
                     onRefreshWeather = viewModel::refreshWeather,
+                    onRefreshStocks = viewModel::refreshStocks,
                     onRequestCalendarPermission = onRequestCalendarPermission,
                     onToggleReminder = viewModel::toggleReminder,
                     onTimerToggle = viewModel::toggleTimer,
@@ -184,10 +188,25 @@ fun StandByRootScreen(
                     settings = settings,
                     epochMillis = epochMillis,
                     weather = weather,
+                    nextAlarmMillis = nextAlarmMillis,
                     onTapScreen = { hudVisible = !hudVisible },
                     onLongPressClock = { editingClockStyle = it },
                     onClockStyleChanged = viewModel::setActiveClockStyle,
                     onSelectWorldCity = viewModel::setSelectedWorldCityId
+                )
+                StandByPage.WEATHER_FACE -> com.standby.ios.ui.faces.FullScreenWeatherFace(
+                    weather = weather,
+                    useCelsius = settings.useCelsius,
+                    useGps = settings.useGpsLocation,
+                    onTapScreen = { hudVisible = !hudVisible },
+                    onRefresh = viewModel::refreshWeather
+                )
+                StandByPage.CALENDAR_FACE -> com.standby.ios.ui.faces.FullScreenCalendarFace(
+                    events = calendarEvents,
+                    hasPermission = hasCalendarPermission,
+                    use24Hour = settings.use24Hour,
+                    onTapScreen = { hudVisible = !hudVisible },
+                    onRequestPermission = onRequestCalendarPermission
                 )
             }
         }
@@ -232,7 +251,7 @@ fun StandByRootScreen(
                     )
                 }
 
-                // 3 Page Dots (Widgets, Photos, Clocks)
+                // 5 StandBy Face Dots (Widgets, Photos, Clocks, Weather, Calendar)
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -257,6 +276,8 @@ fun StandByRootScreen(
                                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                             )
                             StandByPage.CLOCKS -> editingClockStyle = settings.activeClockStyle
+                            StandByPage.WEATHER_FACE -> viewModel.refreshWeather()
+                            StandByPage.CALENDAR_FACE -> onRequestCalendarPermission()
                         }
                     },
                     modifier = Modifier.size(34.dp)
@@ -312,14 +333,22 @@ fun StandByRootScreen(
                 ClockStyle.WORLD -> settings.worldAccentColor
                 ClockStyle.SOLAR -> settings.solarAccentColor
                 ClockStyle.FLOAT -> settings.floatAccentColor
+                ClockStyle.MINIMAL_MONO -> settings.minimalAccentColor
+                ClockStyle.LIQUID_GLASS -> settings.liquidGlassAccentColor
+                ClockStyle.NUMERALS_DUO -> settings.numeralsDuoAccentColor
+                ClockStyle.METROPOLITAN -> settings.metropolitanAccentColor
                 ClockStyle.FLIP -> settings.flipAccentColor
             }
             ClockCustomizationBar(
                 style = style,
                 currentAccent = currentAccent,
                 analogDialStyle = settings.analogDialStyle,
+                analogLightAppearance = settings.analogLightAppearance,
+                liquidGlassVariant = settings.liquidGlassVariant,
                 onSelectColor = { viewModel.setClockAccent(style, it) },
                 onSelectDial = viewModel::setAnalogDialStyle,
+                onSelectAnalogLight = viewModel::setAnalogLightAppearance,
+                onSelectLiquidGlassVariant = viewModel::setLiquidGlassVariant,
                 onDone = { editingClockStyle = null }
             )
         }

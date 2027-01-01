@@ -1,11 +1,14 @@
 package com.standby.ios.data.model
 
 import androidx.compose.ui.graphics.Color
+import java.util.Locale
 
 enum class StandByPage {
     WIDGETS,
     PHOTOS,
-    CLOCKS
+    CLOCKS,
+    WEATHER_FACE,
+    CALENDAR_FACE
 }
 
 enum class WidgetType {
@@ -48,14 +51,32 @@ enum class ClockStyle {
     WORLD,
     SOLAR,
     FLOAT,
+    MINIMAL_MONO,
+    LIQUID_GLASS,
+    NUMERALS_DUO,
+    METROPOLITAN,
     FLIP
 }
 
 enum class AnalogDialStyle {
     CLASSIC_APPLE,
-    MINIMAL_TICKS,
+    CALIFORNIA,
     ROMAN_NOIR,
-    CHRONO_CLEAN
+    MINIMAL_TICKS,
+    CHRONO_CLEAN,
+    ARABIC_INDIC
+}
+
+enum class PhotoClockPosition {
+    TOP_RIGHT,
+    TOP_LEFT,
+    CENTER,
+    HIDDEN
+}
+
+enum class LiquidGlassVariant {
+    CLEAR,
+    TINTED
 }
 
 enum class ClockAccentColor(
@@ -111,24 +132,39 @@ data class HourlyForecastItem(
     val hourLabel: String,
     val tempCelsius: Double,
     val condition: WeatherCondition,
-    val isDay: Boolean
+    val isDay: Boolean,
+    val precipProbability: Int = 0
+)
+
+data class DailyForecastItem(
+    val dayLabel: String,
+    val minCelsius: Double,
+    val maxCelsius: Double,
+    val condition: WeatherCondition
 )
 
 data class WeatherData(
-    val cityName: String = "San Diego",
-    val latitude: Double = 32.7157,
-    val longitude: Double = -117.1611,
-    val tempCelsius: Double = 19.4, // ~67°F matching reference visual
-    val highCelsius: Double = 22.2, // ~72°F
-    val lowCelsius: Double = 12.8,  // ~55°F
-    val feelsLikeCelsius: Double = 19.4,
-    val humidity: Int = 48,
-    val windSpeedKmh: Double = 11.0,
+    val cityName: String = "",
+    val latitude: Double = Double.NaN,
+    val longitude: Double = Double.NaN,
+    val tempCelsius: Double = 0.0,
+    val highCelsius: Double = 0.0,
+    val lowCelsius: Double = 0.0,
+    val feelsLikeCelsius: Double = 0.0,
+    val humidity: Int = 0,
+    val windSpeedKmh: Double = 0.0,
+    val uvIndex: Double = 0.0,
+    val precipProbability: Int = 0,
+    val sunriseLabel: String = "",
+    val sunsetLabel: String = "",
+    val aqiEuropean: Int? = null,
     val condition: WeatherCondition = WeatherCondition.SUNNY,
     val isDay: Boolean = true,
     val hourly: List<HourlyForecastItem> = emptyList(),
+    val daily: List<DailyForecastItem> = emptyList(),
     val lastUpdatedMillis: Long = 0L,
-    val isLoading: Boolean = false,
+    val hasLoaded: Boolean = false,
+    val isLoading: Boolean = true,
     val errorMessage: String? = null
 )
 
@@ -137,7 +173,16 @@ data class CitySearchResult(
     val region: String,
     val country: String,
     val latitude: Double,
-    val longitude: Double
+    val longitude: Double,
+    val timeZoneId: String = ""
+)
+
+data class AutoLocation(
+    val cityName: String,
+    val latitude: Double,
+    val longitude: Double,
+    val countryCode: String,
+    val timeZoneId: String
 )
 
 data class CalendarEventItem(
@@ -153,15 +198,7 @@ data class ReminderItem(
     val id: String,
     val text: String,
     val isDone: Boolean = false
-) {
-    companion object {
-        val defaults = listOf(
-            ReminderItem("1", "Charge phone in landscape"),
-            ReminderItem("2", "Review morning agenda"),
-            ReminderItem("3", "Set sleep alarm")
-        )
-    }
-}
+)
 
 data class WorldCity(
     val id: String,
@@ -172,11 +209,10 @@ data class WorldCity(
 ) {
     companion object {
         val defaults = listOf(
-            WorldCity("abidjan", "Abidjan", "Africa/Abidjan", 5.3600, -4.0083),
             WorldCity("paris", "Paris", "Europe/Paris", 48.8566, 2.3522),
+            WorldCity("london", "London", "Europe/London", 51.5072, -0.1276),
             WorldCity("newyork", "New York", "America/New_York", 40.7128, -74.0060),
-            WorldCity("tokyo", "Tokyo", "Asia/Tokyo", 35.6762, 139.6503),
-            WorldCity("sandiego", "San Diego", "America/Los_Angeles", 32.7157, -117.1611)
+            WorldCity("tokyo", "Tokyo", "Asia/Tokyo", 35.6762, 139.6503)
         )
     }
 }
@@ -187,16 +223,22 @@ data class StockQuote(
     val price: String,
     val changePercent: String,
     val isPositive: Boolean,
-    val sparkline: List<Float>
+    val sparkline: List<Float>,
+    val currency: String = "USD",
+    val changePercentValue: Double = 0.0,
+    val lastUpdatedMillis: Long = 0L
 ) {
     companion object {
-        val defaults = listOf(
-            StockQuote("AAPL", "Apple", "242.80", "+1.42%", true, listOf(0.2f, 0.35f, 0.3f, 0.55f, 0.5f, 0.72f, 0.9f)),
-            StockQuote("GOOGL", "Alphabet", "196.45", "+0.88%", true, listOf(0.3f, 0.42f, 0.38f, 0.6f, 0.58f, 0.65f, 0.82f)),
-            StockQuote("TSLA", "Tesla", "388.12", "-0.64%", false, listOf(0.8f, 0.72f, 0.78f, 0.55f, 0.62f, 0.45f, 0.4f))
-        )
+        val defaultSymbols = listOf("AAPL", "NVDA", "BTC-USD", "EURUSD=X")
     }
 }
+
+data class StocksState(
+    val quotes: List<StockQuote> = emptyList(),
+    val isLoading: Boolean = false,
+    val errorMessage: String? = null,
+    val lastUpdatedMillis: Long = 0L
+)
 
 data class TimerState(
     val totalSeconds: Int = 15 * 60,
@@ -210,7 +252,7 @@ data class MediaPlaybackState(
     val artist: String = "",
     val isPlaying: Boolean = false,
     val packageName: String = "",
-    val hasAccess: Boolean = false
+    val hasAccess: Boolean = true
 )
 
 data class StandByNotification(
@@ -223,13 +265,24 @@ data class StandByNotification(
 )
 
 data class BatteryStatus(
-    val level: Int = 82,
+    val level: Int = 0,
     val isCharging: Boolean = false,
     val isWireless: Boolean = false,
     val isFull: Boolean = false,
-    val temperatureCelsius: Float = 28.5f,
-    val plugLabel: String = "AC"
+    val temperatureCelsius: Float = 0f,
+    val voltageMv: Int = 0,
+    val chargeTimeRemainingMinutes: Int? = null,
+    val plugLabel: String = ""
 )
+
+data class NextAlarmInfo(
+    val triggerMillis: Long,
+    val label: String = ""
+)
+
+fun defaultUseCelsiusForLocale(countryCode: String = Locale.getDefault().country): Boolean {
+    return countryCode.uppercase(Locale.US) !in setOf("US", "BS", "KY", "LR", "PW", "FM", "MH")
+}
 
 data class StandBySettings(
     val activePage: StandByPage = StandByPage.WIDGETS,
@@ -240,19 +293,26 @@ data class StandBySettings(
     val smartRotate: Boolean = true,
     val activeClockStyle: ClockStyle = ClockStyle.DIGITAL,
     val analogDialStyle: AnalogDialStyle = AnalogDialStyle.CLASSIC_APPLE,
+    val analogLightAppearance: Boolean = false,
     val analogSecondColor: ClockAccentColor = ClockAccentColor.ORANGE,
     val digitalAccentColor: ClockAccentColor = ClockAccentColor.WHITE,
     val worldAccentColor: ClockAccentColor = ClockAccentColor.CYAN,
     val solarAccentColor: ClockAccentColor = ClockAccentColor.SOLAR_MULTI,
     val floatAccentColor: ClockAccentColor = ClockAccentColor.INDIGO,
+    val minimalAccentColor: ClockAccentColor = ClockAccentColor.WHITE,
+    val liquidGlassAccentColor: ClockAccentColor = ClockAccentColor.CYAN,
+    val liquidGlassVariant: LiquidGlassVariant = LiquidGlassVariant.CLEAR,
+    val numeralsDuoAccentColor: ClockAccentColor = ClockAccentColor.ORANGE,
+    val metropolitanAccentColor: ClockAccentColor = ClockAccentColor.GOLD,
     val flipAccentColor: ClockAccentColor = ClockAccentColor.WHITE,
-    val use24Hour: Boolean = false,
+    val use24Hour: Boolean = true,
     val smoothSweep: Boolean = true,
-    val useCelsius: Boolean = false, // Defaults to °F for initial San Diego 67° photo match; user can toggle °C in Settings
+    val useCelsius: Boolean = defaultUseCelsiusForLocale(),
     val useGpsLocation: Boolean = true,
-    val selectedCityName: String = "San Diego",
-    val selectedCityLat: Double = 32.7157,
-    val selectedCityLon: Double = -117.1611,
+    val hasManualCity: Boolean = false,
+    val selectedCityName: String = "",
+    val selectedCityLat: Double = Double.NaN,
+    val selectedCityLon: Double = Double.NaN,
     val nightModeMode: NightModeMode = NightModeMode.AUTO_SENSOR,
     val nightModeManualOverride: Boolean? = null,
     val nightModeLuxThreshold: Float = 6f,
@@ -265,8 +325,10 @@ data class StandBySettings(
     val tapToPreviewOnly: Boolean = true,
     val photoUris: List<String> = emptyList(),
     val activePhotoTheme: PhotoTheme = PhotoTheme.FEATURED_NATURE,
+    val photoClockPosition: PhotoClockPosition = PhotoClockPosition.TOP_RIGHT,
     val slideshowIntervalSeconds: Int = 12,
-    val selectedWorldCityId: String = "abidjan",
+    val selectedWorldCityId: String = "paris",
     val worldCities: List<WorldCity> = WorldCity.defaults,
-    val reminders: List<ReminderItem> = ReminderItem.defaults
+    val stockSymbols: List<String> = StockQuote.defaultSymbols,
+    val reminders: List<ReminderItem> = emptyList()
 )

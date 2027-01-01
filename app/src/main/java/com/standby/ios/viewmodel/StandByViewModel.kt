@@ -9,21 +9,27 @@ import com.standby.ios.data.model.CalendarEventItem
 import com.standby.ios.data.model.CitySearchResult
 import com.standby.ios.data.model.ClockAccentColor
 import com.standby.ios.data.model.ClockStyle
+import com.standby.ios.data.model.LiquidGlassVariant
 import com.standby.ios.data.model.MediaPlaybackState
 import com.standby.ios.data.model.NightModeMode
+import com.standby.ios.data.model.PhotoClockPosition
 import com.standby.ios.data.model.PhotoTheme
 import com.standby.ios.data.model.ReminderItem
 import com.standby.ios.data.model.StandByNotification
 import com.standby.ios.data.model.StandByPage
 import com.standby.ios.data.model.StandBySettings
+import com.standby.ios.data.model.StocksState
 import com.standby.ios.data.model.TimerState
 import com.standby.ios.data.model.WeatherData
 import com.standby.ios.data.model.WidgetType
+import com.standby.ios.data.model.WorldCity
 import com.standby.ios.data.preferences.StandByPreferencesRepository
+import com.standby.ios.data.stocks.StocksRepository
 import com.standby.ios.data.system.AmbientLightMonitor
 import com.standby.ios.data.system.BatteryMonitor
 import com.standby.ios.data.system.CalendarProviderReader
 import com.standby.ios.data.system.MediaControlHelper
+import com.standby.ios.data.system.NextAlarmMonitor
 import com.standby.ios.data.system.NightModeEvaluator
 import com.standby.ios.data.weather.WeatherRepository
 import kotlinx.coroutines.Job
@@ -36,15 +42,19 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.Calendar
+import java.util.Locale
+import java.util.TimeZone
 import java.util.UUID
 
 class StandByViewModel(application: Application) : AndroidViewModel(application) {
 
     val preferences = StandByPreferencesRepository(application)
     private val weatherRepo = WeatherRepository(application)
+    private val stocksRepo = StocksRepository()
     private val batteryMonitor = BatteryMonitor(application)
     private val lightMonitor = AmbientLightMonitor(application)
     private val calendarReader = CalendarProviderReader(application)
+    private val nextAlarmMonitor = NextAlarmMonitor(application)
     private val mediaHelper = MediaControlHelper(application)
 
     private val _settings = MutableStateFlow(StandBySettings())
@@ -55,6 +65,9 @@ class StandByViewModel(application: Application) : AndroidViewModel(application)
 
     private val _weather = MutableStateFlow(WeatherData())
     val weather: StateFlow<WeatherData> = _weather.asStateFlow()
+
+    private val _stocksState = MutableStateFlow(StocksState(isLoading = true))
+    val stocksState: StateFlow<StocksState> = _stocksState.asStateFlow()
 
     private val _battery = MutableStateFlow(BatteryStatus())
     val battery: StateFlow<BatteryStatus> = _battery.asStateFlow()
@@ -70,6 +83,9 @@ class StandByViewModel(application: Application) : AndroidViewModel(application)
 
     private val _calendarEvents = MutableStateFlow<List<CalendarEventItem>>(emptyList())
     val calendarEvents: StateFlow<List<CalendarEventItem>> = _calendarEvents.asStateFlow()
+
+    private val _nextAlarmMillis = MutableStateFlow<Long?>(nextAlarmMonitor.readNextAlarmMillis())
+    val nextAlarmMillis: StateFlow<Long?> = _nextAlarmMillis.asStateFlow()
 
     private val _hasCalendarPermission = MutableStateFlow(calendarReader.hasPermission())
     val hasCalendarPermission: StateFlow<Boolean> = _hasCalendarPermission.asStateFlow()
@@ -89,26 +105,38 @@ class StandByViewModel(application: Application) : AndroidViewModel(application)
     private val _citySearchResults = MutableStateFlow<List<CitySearchResult>>(emptyList())
     val citySearchResults: StateFlow<List<CitySearchResult>> = _citySearchResults.asStateFlow()
 
+    private val _worldCitySearchResults = MutableStateFlow<List<CitySearchResult>>(emptyList())
+    val worldCitySearchResults: StateFlow<List<CitySearchResult>> = _worldCitySearchResults.asStateFlow()
+
     private val _isSearchingCity = MutableStateFlow(false)
     val isSearchingCity: StateFlow<Boolean> = _isSearchingCity.asStateFlow()
 
     private var timerJob: Job? = null
     private var chargingSplashJob: Job? = null
-    private var hasInitializedWeather = false
+    private var hasInitializedData = false
 
     init {
         viewModelScope.launch {
             preferences.cachedWeatherFlow.first()?.let { cached ->
                 _weather.value = cached
             }
+            val cachedStocks = preferences.cachedStocksFlow.first()
+            if (cachedStocks.isNotEmpty()) {
+                _stocksState.value = StocksState(
+                    quotes = cachedStocks,
+                    isLoading = false,
+                    lastUpdatedMillis = cachedStocks.firstOrNull()?.lastUpdatedMillis ?: 0L
+                )
+            }
         }
         viewModelScope.launch {
             preferences.settingsFlow.collect { s ->
                 _settings.value = s
                 recomputeNightMode()
-                if (!hasInitializedWeather) {
-                    hasInitializedWeather = true
+                if (!hasInitializedData) {
+                    hasInitializedData = true
                     refreshWeather()
+                    refreshStocks()
                 }
             }
         }
@@ -140,10 +168,23 @@ class StandByViewModel(application: Application) : AndroidViewModel(application)
             }
         }
         viewModelScope.launch {
-            // Periodic weather refresh every 20 minutes
+            while (isActive) {
+                _nextAlarmMillis.value = nextAlarmMonitor.readNextAlarmMillis()
+                delay(60_000L)
+            }
+        }
+        viewModelScope.launch {
+            // Periodic live weather refresh every 20 minutes
             while (isActive) {
                 delay(20L * 60L * 1000L)
                 refreshWeather()
+            }
+        }
+        viewModelScope.launch {
+            // Periodic live stocks refresh every 5 minutes
+            while (isActive) {
+                delay(5L * 60L * 1000L)
+                refreshStocks()
             }
         }
         refreshCalendar()
@@ -176,6 +217,7 @@ class StandByViewModel(application: Application) : AndroidViewModel(application)
     fun refreshPermissionsState() {
         _hasCalendarPermission.value = calendarReader.hasPermission()
         _hasLocationPermission.value = weatherRepo.hasLocationPermission()
+        _nextAlarmMillis.value = nextAlarmMonitor.readNextAlarmMillis()
         refreshCalendar()
         refreshWeather()
     }
@@ -184,7 +226,7 @@ class StandByViewModel(application: Application) : AndroidViewModel(application)
         _hasCalendarPermission.value = calendarReader.hasPermission()
         if (_hasCalendarPermission.value) {
             viewModelScope.launch {
-                _calendarEvents.value = calendarReader.readUpcomingEvents()
+                _calendarEvents.value = calendarReader.readUpcomingEvents(limit = 12)
             }
         }
     }
@@ -193,17 +235,39 @@ class StandByViewModel(application: Application) : AndroidViewModel(application)
         val s = _settings.value
         viewModelScope.launch {
             _weather.update { it.copy(isLoading = true, errorMessage = null) }
-            val coords = if (s.useGpsLocation && weatherRepo.hasLocationPermission()) {
-                weatherRepo.getLastKnownCoordinates()
-            } else null
 
-            val lat = coords?.first ?: s.selectedCityLat
-            val lon = coords?.second ?: s.selectedCityLon
-            val cityName = if (coords != null) {
-                weatherRepo.resolveCityName(lat, lon, s.selectedCityName)
-            } else {
-                s.selectedCityName
+            var lat = s.selectedCityLat
+            var lon = s.selectedCityLon
+            var cityName = s.selectedCityName
+            var tzId = TimeZone.getDefault().id
+
+            if (s.useGpsLocation && !s.hasManualCity) {
+                val gpsCoords = if (weatherRepo.hasLocationPermission()) {
+                    weatherRepo.getCurrentCoordinates()
+                } else null
+
+                if (gpsCoords != null) {
+                    lat = gpsCoords.first
+                    lon = gpsCoords.second
+                    cityName = weatherRepo.resolveCityName(lat, lon, cityName.ifBlank { "Local" })
+                } else {
+                    val ipLoc = weatherRepo.resolveAutoLocationByIp().getOrNull()
+                    if (ipLoc != null) {
+                        lat = ipLoc.latitude
+                        lon = ipLoc.longitude
+                        cityName = ipLoc.cityName
+                        if (ipLoc.timeZoneId.isNotBlank()) tzId = ipLoc.timeZoneId
+                    }
+                }
             }
+
+            if (lat.isNaN() || lon.isNaN() || cityName.isBlank()) {
+                _weather.update { it.copy(isLoading = false, errorMessage = "No location") }
+                return@launch
+            }
+
+            preferences.saveDetectedCity(cityName, lat, lon)
+            ensureLocalCityInWorldClocks(cityName, tzId, lat, lon)
 
             weatherRepo.fetchWeather(cityName, lat, lon).onSuccess { data ->
                 _weather.value = data
@@ -211,6 +275,63 @@ class StandByViewModel(application: Application) : AndroidViewModel(application)
             }.onFailure { err ->
                 _weather.update { it.copy(isLoading = false, errorMessage = err.localizedMessage) }
             }
+        }
+    }
+
+    private suspend fun ensureLocalCityInWorldClocks(name: String, timeZoneId: String, lat: Double, lon: Double) {
+        val current = _settings.value.worldCities
+        val id = "local_${name.lowercase(Locale.US).replace(Regex("[^a-z0-9]"), "_")}"
+        val alreadyPresent = current.any {
+            it.id == id || it.name.equals(name, ignoreCase = true)
+        }
+        if (!alreadyPresent) {
+            val localCity = WorldCity(id = id, name = name, timeZoneId = timeZoneId, latitude = lat, longitude = lon)
+            val updated = (listOf(localCity) + current).take(6)
+            preferences.saveWorldCities(updated)
+            preferences.setSelectedWorldCityId(localCity.id)
+        }
+    }
+
+    fun refreshStocks() {
+        val symbols = _settings.value.stockSymbols
+        viewModelScope.launch {
+            _stocksState.update { it.copy(isLoading = true, errorMessage = null) }
+            stocksRepo.fetchQuotes(symbols).onSuccess { quotes ->
+                val ts = quotes.firstOrNull()?.lastUpdatedMillis ?: System.currentTimeMillis()
+                _stocksState.value = StocksState(
+                    quotes = quotes,
+                    isLoading = false,
+                    errorMessage = null,
+                    lastUpdatedMillis = ts
+                )
+                preferences.cacheStocks(quotes)
+            }.onFailure { err ->
+                _stocksState.update { it.copy(isLoading = false, errorMessage = err.localizedMessage) }
+            }
+        }
+    }
+
+    fun addStockSymbol(rawSymbol: String) {
+        val sym = rawSymbol.trim().uppercase(Locale.US)
+        if (sym.isBlank()) return
+        val current = _settings.value.stockSymbols
+        if (sym in current) return
+        val updated = (current + sym).take(8)
+        viewModelScope.launch {
+            preferences.saveStockSymbols(updated)
+            _settings.update { it.copy(stockSymbols = updated) }
+            refreshStocks()
+        }
+    }
+
+    fun removeStockSymbol(symbol: String) {
+        val updated = _settings.value.stockSymbols.filterNot { it.equals(symbol, ignoreCase = true) }
+            .ifEmpty { return }
+        viewModelScope.launch {
+            preferences.saveStockSymbols(updated)
+            _settings.update { it.copy(stockSymbols = updated) }
+            _stocksState.update { st -> st.copy(quotes = st.quotes.filterNot { it.symbol.equals(symbol, ignoreCase = true) }) }
+            refreshStocks()
         }
     }
 
@@ -230,8 +351,45 @@ class StandByViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun clearCitySearch() {
-        _citySearchResults.value = emptyList()
+    fun searchWorldCities(query: String) {
+        viewModelScope.launch {
+            if (query.trim().length < 2) {
+                _worldCitySearchResults.value = emptyList()
+                return@launch
+            }
+            weatherRepo.searchCities(query).onSuccess { list ->
+                _worldCitySearchResults.value = list
+            }.onFailure {
+                _worldCitySearchResults.value = emptyList()
+            }
+        }
+    }
+
+    fun addWorldCity(city: CitySearchResult) {
+        val tz = city.timeZoneId.ifBlank { TimeZone.getDefault().id }
+        val id = city.name.lowercase(Locale.US).replace(Regex("[^a-z0-9]"), "_") + "_" + city.latitude.toInt()
+        val current = _settings.value.worldCities
+        if (current.any { it.name.equals(city.name, ignoreCase = true) }) {
+            _worldCitySearchResults.value = emptyList()
+            return
+        }
+        val updated = (current + WorldCity(id, city.name, tz, city.latitude, city.longitude)).take(6)
+        viewModelScope.launch {
+            preferences.saveWorldCities(updated)
+            _worldCitySearchResults.value = emptyList()
+        }
+    }
+
+    fun removeWorldCity(cityId: String) {
+        val current = _settings.value.worldCities
+        if (current.size <= 1) return
+        val updated = current.filterNot { it.id == cityId }
+        viewModelScope.launch {
+            preferences.saveWorldCities(updated)
+            if (_settings.value.selectedWorldCityId == cityId) {
+                preferences.setSelectedWorldCityId(updated.first().id)
+            }
+        }
     }
 
     fun selectCity(city: CitySearchResult) {
@@ -241,6 +399,7 @@ class StandByViewModel(application: Application) : AndroidViewModel(application)
             _settings.update {
                 it.copy(
                     useGpsLocation = false,
+                    hasManualCity = true,
                     selectedCityName = city.name,
                     selectedCityLat = city.latitude,
                     selectedCityLon = city.longitude
@@ -254,11 +413,6 @@ class StandByViewModel(application: Application) : AndroidViewModel(application)
         val next = !_isNightModeActive.value
         _manualNightOverride.value = next
         _isNightModeActive.value = next
-    }
-
-    fun clearManualNightOverride() {
-        _manualNightOverride.value = null
-        recomputeNightMode()
     }
 
     fun setActivePage(page: StandByPage) {
@@ -293,6 +447,18 @@ class StandByViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch { preferences.setAnalogDialStyle(style) }
     }
 
+    fun setAnalogLightAppearance(light: Boolean) {
+        viewModelScope.launch { preferences.setAnalogLightAppearance(light) }
+    }
+
+    fun setLiquidGlassVariant(variant: LiquidGlassVariant) {
+        viewModelScope.launch { preferences.setLiquidGlassVariant(variant) }
+    }
+
+    fun setPhotoClockPosition(position: PhotoClockPosition) {
+        viewModelScope.launch { preferences.setPhotoClockPosition(position) }
+    }
+
     fun setClockAccent(style: ClockStyle, color: ClockAccentColor) {
         viewModelScope.launch { preferences.setClockAccent(style, color) }
     }
@@ -316,6 +482,7 @@ class StandByViewModel(application: Application) : AndroidViewModel(application)
     fun setUseGps(useGps: Boolean) {
         viewModelScope.launch {
             preferences.setUseGps(useGps)
+            _settings.update { it.copy(useGpsLocation = useGps, hasManualCity = if (useGps) false else it.hasManualCity) }
             refreshWeather()
         }
     }
@@ -340,10 +507,6 @@ class StandByViewModel(application: Application) : AndroidViewModel(application)
             preferences.setNightSchedule(startHour, endHour)
             recomputeNightMode()
         }
-    }
-
-    fun setAutoLaunchOnCharge(enabled: Boolean) {
-        viewModelScope.launch { preferences.setAutoLaunchOnCharge(enabled) }
     }
 
     fun setBurnInShiftEnabled(enabled: Boolean) {

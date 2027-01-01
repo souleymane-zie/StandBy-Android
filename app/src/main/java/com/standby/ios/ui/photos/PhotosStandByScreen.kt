@@ -160,34 +160,47 @@ fun PhotosStandByScreen(
                 )
         )
 
-        // Apple StandBy frosted top-right clock overlay
-        Column(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 24.dp, end = 34.dp),
-            horizontalAlignment = Alignment.End
-        ) {
-            Text(
-                text = dateStr.uppercase(locale),
-                style = TextStyle(
-                    color = Color.White.copy(alpha = 0.85f),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp,
-                    shadow = Shadow(Color.Black.copy(alpha = 0.65f), Offset(0f, 2f), 8f)
+        // Apple StandBy clock overlay with iOS 27 customizable position
+        val pos = settings.photoClockPosition
+        if (pos != com.standby.ios.data.model.PhotoClockPosition.HIDDEN) {
+            val align = when (pos) {
+                com.standby.ios.data.model.PhotoClockPosition.TOP_LEFT -> Alignment.TopStart
+                com.standby.ios.data.model.PhotoClockPosition.CENTER -> Alignment.Center
+                else -> Alignment.TopEnd
+            }
+            val horizAlign = when (pos) {
+                com.standby.ios.data.model.PhotoClockPosition.TOP_LEFT -> Alignment.Start
+                com.standby.ios.data.model.PhotoClockPosition.CENTER -> Alignment.CenterHorizontally
+                else -> Alignment.End
+            }
+            Column(
+                modifier = Modifier
+                    .align(align)
+                    .padding(horizontal = 34.dp, vertical = 24.dp),
+                horizontalAlignment = horizAlign
+            ) {
+                Text(
+                    text = dateStr.uppercase(locale),
+                    style = TextStyle(
+                        color = Color.White.copy(alpha = 0.85f),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp,
+                        shadow = Shadow(Color.Black.copy(alpha = 0.65f), Offset(0f, 2f), 8f)
+                    )
                 )
-            )
-            Text(
-                text = timeStr,
-                style = TextStyle(
-                    color = Color.White.copy(alpha = 0.94f),
-                    fontSize = 72.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = (-2).sp,
-                    fontFeatureSettings = "tnum",
-                    shadow = Shadow(Color.Black.copy(alpha = 0.65f), Offset(0f, 4f), 16f)
+                Text(
+                    text = timeStr,
+                    style = TextStyle(
+                        color = Color.White.copy(alpha = 0.94f),
+                        fontSize = if (pos == com.standby.ios.data.model.PhotoClockPosition.CENTER) 92.sp else 72.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-2).sp,
+                        fontFeatureSettings = "tnum",
+                        shadow = Shadow(Color.Black.copy(alpha = 0.65f), Offset(0f, 4f), 16f)
+                    )
                 )
-            )
+            }
         }
 
         // Bottom-left caption on tap

@@ -78,6 +78,23 @@ fun AppleWeatherWidget(
         val detailSp = (h.value * 0.072f).coerceIn(15f, 25f).sp
         val iconSize = (h.value * 0.125f).coerceIn(28f, 46f).dp
 
+        if (!weather.hasLoaded) {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.Start
+            ) {
+                Text(
+                    text = if (weather.isLoading) stringResource(R.string.weather_locating)
+                    else stringResource(R.string.weather_unavailable),
+                    color = Color.White.copy(alpha = 0.8f),
+                    fontSize = (citySp.value * 0.9f).sp,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+            return@BoxWithConstraints
+        }
+
         Column(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.Center,

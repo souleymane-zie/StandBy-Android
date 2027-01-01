@@ -9,6 +9,8 @@
     <string name="page_widgets">Widgets</string>
     <string name="page_photos">Photos</string>
     <string name="page_clocks">Clocks</string>
+    <string name="page_weather_face">Weather</string>
+    <string name="page_calendar_face">Calendar</string>
 
     <!-- Widgets -->
     <string name="widget_analog_clock">Analog Clock</string>
@@ -24,19 +26,36 @@
     <string name="widget_date_tile">Month Calendar</string>
     <string name="widget_stocks">Stocks</string>
 
-    <!-- Clock Styles -->
+    <!-- Clock Styles (10 Apple models) -->
     <string name="clock_digital">Digital</string>
     <string name="clock_analog">Analog</string>
     <string name="clock_world">World</string>
     <string name="clock_solar">Solar</string>
     <string name="clock_float">Float</string>
+    <string name="clock_minimal_mono">Minimal Mono</string>
+    <string name="clock_liquid_glass">Liquid Glass</string>
+    <string name="clock_numerals_duo">Numerals Duo</string>
+    <string name="clock_metropolitan">Metropolitan</string>
     <string name="clock_flip">Flip</string>
 
-    <!-- Analog Dial Styles -->
+    <!-- Analog Dial Styles (6 Apple Watch/StandBy dials) -->
     <string name="dial_classic">Classic</string>
-    <string name="dial_minimal">Minimal</string>
+    <string name="dial_california">California</string>
     <string name="dial_roman">Roman</string>
+    <string name="dial_minimal">Minimal</string>
     <string name="dial_chrono">Chrono</string>
+    <string name="dial_arabic_indic">Arabic-Indic</string>
+
+    <!-- Appearances & Variants -->
+    <string name="appearance_dark">Dark</string>
+    <string name="appearance_light">Light</string>
+    <string name="glass_clear">Clear</string>
+    <string name="glass_tinted">Tinted</string>
+    <string name="photo_pos_label">Clock Position</string>
+    <string name="photo_pos_top_right">Top Right</string>
+    <string name="photo_pos_top_left">Top Left</string>
+    <string name="photo_pos_center">Center</string>
+    <string name="photo_pos_hidden">Hidden</string>
 
     <!-- Photo Themes -->
     <string name="photo_gallery">My Photos</string>
@@ -45,7 +64,7 @@
     <string name="photo_aurora">Aurora</string>
     <string name="photo_midnight">Midnight</string>
 
-    <!-- Weather Conditions -->
+    <!-- Weather Conditions & Metrics -->
     <string name="weather_sunny">Sunny</string>
     <string name="weather_clear_night">Clear</string>
     <string name="weather_partly_cloudy">Partly Cloudy</string>
@@ -58,17 +77,36 @@
     <string name="weather_high_low">H:%1$d° L:%2$d°</string>
     <string name="weather_feels_like">Feels %1$d°</string>
     <string name="weather_tap_refresh">Tap to refresh</string>
+    <string name="weather_locating">Locating…</string>
+    <string name="weather_unavailable">Offline — tap to retry</string>
+    <string name="weather_uv">UV</string>
+    <string name="weather_humidity">Humidity</string>
+    <string name="weather_wind">Wind</string>
+    <string name="weather_aqi">AQI</string>
+    <string name="weather_sunrise">Sunrise</string>
+    <string name="weather_sunset">Sunset</string>
+    <string name="weather_5day">5-Day Forecast</string>
+
+    <!-- Stocks -->
+    <string name="stocks_loading">Loading live quotes…</string>
+    <string name="stocks_unavailable">Unable to fetch live quotes — tap to retry</string>
+    <string name="stocks_add_symbol">Add Ticker (e.g. MSFT, BTC-USD)</string>
+    <string name="section_stocks">Stocks &amp; Crypto</string>
+    <string name="section_world_clocks">World Clock Cities</string>
+    <string name="world_add_city_hint">Add city (e.g. Abidjan, Dakar, Tokyo)</string>
 
     <!-- Calendar / Reminders / Music / Timer / Battery -->
-    <string name="calendar_no_events">No more events today</string>
-    <string name="calendar_grant_permission">Enable Calendar access in Settings</string>
+    <string name="calendar_no_events">No upcoming events</string>
+    <string name="calendar_grant_permission">Allow Calendar access to show your real schedule</string>
+    <string name="calendar_upcoming_week">Next 7 Days</string>
     <string name="reminders_title">Reminders</string>
-    <string name="reminders_empty">All caught up</string>
+    <string name="reminders_empty">No reminders yet — add one below or long-press</string>
     <string name="reminders_add_hint">New reminder…</string>
     <string name="battery_charging">Charging</string>
     <string name="battery_wireless">Wireless Charging</string>
     <string name="battery_on_battery">On Battery</string>
     <string name="battery_full">Charged</string>
+    <string name="battery_time_left">%1$d min left</string>
     <string name="music_not_playing">Not Playing</string>
     <string name="music_enable_access">Allow Notification Access for live music</string>
     <string name="timer_label">Timer</string>
@@ -110,8 +148,8 @@
     <string name="setting_location_perm">Location Permission (Weather)</string>
     <string name="setting_calendar_perm">Calendar Permission</string>
     <string name="setting_search_city">Weather City</string>
-    <string name="setting_search_city_hint">Search city (e.g. San Diego, Paris, Abidjan)</string>
-    <string name="setting_use_gps">Use Current GPS Location</string>
+    <string name="setting_search_city_hint">Search city (e.g. Abidjan, Paris, New York)</string>
+    <string name="setting_use_gps">Auto-Detect Location (GPS / IP)</string>
     <string name="setting_unit_celsius">Temperature in Celsius (°C)</string>
     <string name="setting_24_hour">24-Hour Time</string>
     <string name="setting_smooth_sweep">Smooth Sweeping Second Hand</string>
@@ -135,6 +173,7 @@
     <string name="granted">Granted</string>
     <string name="grant">Allow</string>
     <string name="open">Open</string>
+    <string name="add">Add</string>
     <string name="charging_monitor_channel">StandBy Charging Monitor</string>
     <string name="charging_monitor_title">StandBy ready</string>
     <string name="charging_monitor_text">Rotate horizontally to open StandBy Mode</string>

@@ -9,6 +9,8 @@
     <string name="page_widgets">Widgets</string>
     <string name="page_photos">Photos</string>
     <string name="page_clocks">Horloges</string>
+    <string name="page_weather_face">Météo</string>
+    <string name="page_calendar_face">Calendrier</string>
 
     <!-- Widgets -->
     <string name="widget_analog_clock">Horloge analogique</string>
@@ -24,19 +26,36 @@
     <string name="widget_date_tile">Calendrier mensuel</string>
     <string name="widget_stocks">Bourse</string>
 
-    <!-- Clock Styles -->
+    <!-- Clock Styles (10 Apple models) -->
     <string name="clock_digital">Numérique</string>
     <string name="clock_analog">Analogique</string>
     <string name="clock_world">Monde</string>
     <string name="clock_solar">Solaire</string>
     <string name="clock_float">Flottante</string>
+    <string name="clock_minimal_mono">Minimal Mono</string>
+    <string name="clock_liquid_glass">Liquid Glass</string>
+    <string name="clock_numerals_duo">Chiffres Duo</string>
+    <string name="clock_metropolitan">Métropolitain</string>
     <string name="clock_flip">À volets</string>
 
-    <!-- Analog Dial Styles -->
+    <!-- Analog Dial Styles (6 Apple Watch/StandBy dials) -->
     <string name="dial_classic">Classique</string>
-    <string name="dial_minimal">Minimal</string>
+    <string name="dial_california">Californie</string>
     <string name="dial_roman">Romain</string>
+    <string name="dial_minimal">Minimal</string>
     <string name="dial_chrono">Chrono</string>
+    <string name="dial_arabic_indic">Arabe-Indien</string>
+
+    <!-- Appearances & Variants -->
+    <string name="appearance_dark">Sombre</string>
+    <string name="appearance_light">Clair</string>
+    <string name="glass_clear">Clair</string>
+    <string name="glass_tinted">Teinté</string>
+    <string name="photo_pos_label">Position de l\'horloge</string>
+    <string name="photo_pos_top_right">Haut droite</string>
+    <string name="photo_pos_top_left">Haut gauche</string>
+    <string name="photo_pos_center">Centrée</string>
+    <string name="photo_pos_hidden">Masquée</string>
 
     <!-- Photo Themes -->
     <string name="photo_gallery">Mes photos</string>
@@ -45,7 +64,7 @@
     <string name="photo_aurora">Aurore</string>
     <string name="photo_midnight">Minuit</string>
 
-    <!-- Weather Conditions -->
+    <!-- Weather Conditions & Metrics -->
     <string name="weather_sunny">Ensoleillé</string>
     <string name="weather_clear_night">Dégagé</string>
     <string name="weather_partly_cloudy">Partiellement nuageux</string>
@@ -58,17 +77,36 @@
     <string name="weather_high_low">H:%1$d° L:%2$d°</string>
     <string name="weather_feels_like">Ressenti %1$d°</string>
     <string name="weather_tap_refresh">Appuyez pour actualiser</string>
+    <string name="weather_locating">Localisation…</string>
+    <string name="weather_unavailable">Hors ligne — toucher pour réessayer</string>
+    <string name="weather_uv">UV</string>
+    <string name="weather_humidity">Humidité</string>
+    <string name="weather_wind">Vent</string>
+    <string name="weather_aqi">Air (AQI)</string>
+    <string name="weather_sunrise">Lever</string>
+    <string name="weather_sunset">Coucher</string>
+    <string name="weather_5day">Prévisions 5 jours</string>
+
+    <!-- Stocks -->
+    <string name="stocks_loading">Chargement des cours en direct…</string>
+    <string name="stocks_unavailable">Impossible de charger les cours — réessayer</string>
+    <string name="stocks_add_symbol">Ajouter un symbole (ex: MSFT, BTC-USD)</string>
+    <string name="section_stocks">Bourse &amp; Crypto</string>
+    <string name="section_world_clocks">Villes de l\'horloge mondiale</string>
+    <string name="world_add_city_hint">Ajouter une ville (ex: Abidjan, Dakar, Tokyo)</string>
 
     <!-- Calendar / Reminders / Music / Timer / Battery -->
-    <string name="calendar_no_events">Plus d\'événements aujourd\'hui</string>
-    <string name="calendar_grant_permission">Autorisez le Calendrier dans les Réglages</string>
+    <string name="calendar_no_events">Aucun événement à venir</string>
+    <string name="calendar_grant_permission">Autorisez le Calendrier pour afficher votre vrai agenda</string>
+    <string name="calendar_upcoming_week">7 prochains jours</string>
     <string name="reminders_title">Rappels</string>
-    <string name="reminders_empty">Tout est terminé</string>
+    <string name="reminders_empty">Aucun rappel — appui long pour en ajouter</string>
     <string name="reminders_add_hint">Nouveau rappel…</string>
     <string name="battery_charging">En charge</string>
     <string name="battery_wireless">Charge sans fil</string>
     <string name="battery_on_battery">Sur batterie</string>
     <string name="battery_full">Chargée</string>
+    <string name="battery_time_left">%1$d min restantes</string>
     <string name="music_not_playing">Aucune lecture</string>
     <string name="music_enable_access">Autorisez l\'accès aux notifications pour la musique</string>
     <string name="timer_label">Minuteur</string>
@@ -110,8 +148,8 @@
     <string name="setting_location_perm">Localisation (Météo)</string>
     <string name="setting_calendar_perm">Accès au Calendrier</string>
     <string name="setting_search_city">Ville météo</string>
-    <string name="setting_search_city_hint">Rechercher (ex: Abidjan, Paris, San Diego)</string>
-    <string name="setting_use_gps">Utiliser la position GPS actuelle</string>
+    <string name="setting_search_city_hint">Rechercher (ex: Abidjan, Paris, New York)</string>
+    <string name="setting_use_gps">Localisation automatique (GPS / IP)</string>
     <string name="setting_unit_celsius">Température en Celsius (°C)</string>
     <string name="setting_24_hour">Format 24 heures</string>
     <string name="setting_smooth_sweep">Trotteuse fluide</string>
@@ -135,6 +173,7 @@
     <string name="granted">Autorisé</string>
     <string name="grant">Autoriser</string>
     <string name="open">Ouvrir</string>
+    <string name="add">Ajouter</string>
     <string name="charging_monitor_channel">Moniteur de charge StandBy</string>
     <string name="charging_monitor_title">StandBy prêt</string>
     <string name="charging_monitor_text">Tournez le téléphone à l\'horizontale pour lancer StandBy</string>

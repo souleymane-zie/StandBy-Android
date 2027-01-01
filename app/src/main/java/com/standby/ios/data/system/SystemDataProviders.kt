@@ -1,5 +1,6 @@
 package com.standby.ios.data.system
 
+import android.app.AlarmManager
 import android.content.BroadcastReceiver
 import android.content.ContentUris
 import android.content.Context
@@ -11,6 +12,7 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.BatteryManager
+import android.os.Build
 import android.provider.CalendarContract
 import androidx.core.content.ContextCompat
 import com.standby.ios.data.model.BatteryStatus
@@ -76,14 +78,12 @@ object SolarCalculator {
         val dayOfYear = zdt.dayOfYear
         val utcHours = zdt.hour + zdt.minute / 60.0 + zdt.second / 3600.0
 
-        // Approximate solar declination in degrees (-23.44° to +23.44°)
         val gamma = 2.0 * PI / 365.0 * (dayOfYear - 1 + (utcHours - 12.0) / 24.0)
         val declinationRad = 0.006918 - 0.399912 * cos(gamma) + 0.070257 * sin(gamma) -
             0.006758 * cos(2 * gamma) + 0.000907 * sin(2 * gamma) -
             0.002697 * cos(3 * gamma) + 0.00148 * sin(3 * gamma)
         val declinationDeg = Math.toDegrees(declinationRad)
 
-        // Subsolar longitude: sun is at 0° at 12:00 UTC, moving west 15°/hour
         var lon = (12.0 - utcHours) * 15.0
         while (lon > 180.0) lon -= 360.0
         while (lon < -180.0) lon += 360.0
@@ -94,9 +94,6 @@ object SolarCalculator {
         )
     }
 
-    /**
-     * Returns true if the given lat/lon is in daylight for the given subsolar point.
-     */
     fun isDaylight(latDeg: Double, lonDeg: Double, sun: SubsolarPoint): Boolean {
         val lat1 = Math.toRadians(latDeg)
         val lat2 = Math.toRadians(sun.latitudeDegrees)
@@ -105,16 +102,12 @@ object SolarCalculator {
         return cosZenith > -0.02
     }
 
-    /**
-     * Returns solar elevation in range [-1f, 1f] for smooth twilight terminator shading.
-     */
     fun solarElevationFactor(latDeg: Double, lonDeg: Double, sun: SubsolarPoint): Float {
         val lat1 = Math.toRadians(latDeg)
         val lat2 = Math.toRadians(sun.latitudeDegrees)
         val dLon = Math.toRadians(lonDeg - sun.longitudeDegrees)
         val sinAlt = sin(lat1) * sin(lat2) + cos(lat1) * cos(lat2) * cos(dLon)
         val altDeg = Math.toDegrees(asin(sinAlt.coerceIn(-1.0, 1.0)))
-        // Smooth transition across twilight zone [-12°, +6°]
         return ((altDeg + 12.0) / 18.0).coerceIn(0.0, 1.0).toFloat()
     }
 }
@@ -138,7 +131,6 @@ object NightModeEvaluator {
                 if (ambientLux == null) {
                     currentlyActive
                 } else if (currentlyActive) {
-                    // Hysteresis exit threshold avoids rapid toggling near threshold
                     ambientLux <= (luxThreshold * 2.5f + 4f)
                 } else {
                     ambientLux < luxThreshold
@@ -164,7 +156,19 @@ object NightModeEvaluator {
     }
 }
 
+class NextAlarmMonitor(context: Context) {
+    private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
+
+    fun readNextAlarmMillis(): Long? {
+        return runCatching {
+            alarmManager?.nextAlarmClock?.triggerTime?.takeIf { it > 0L }
+        }.getOrNull()
+    }
+}
+
 class BatteryMonitor(private val context: Context) {
+    private val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
+
     val batteryFlow: Flow<BatteryStatus> = callbackFlow {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context?, intent: Intent?) {
@@ -197,7 +201,7 @@ class BatteryMonitor(private val context: Context) {
     private fun parseIntent(intent: Intent): BatteryStatus {
         val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
         val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
-        val pct = if (level >= 0) (level * 100 / scale).coerceIn(0, 100) else 80
+        val pct = if (level >= 0) (level * 100 / scale).coerceIn(0, 100) else 0
         val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
         val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)
         val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
@@ -205,7 +209,14 @@ class BatteryMonitor(private val context: Context) {
             plugged != 0
         val isFull = status == BatteryManager.BATTERY_STATUS_FULL
         val isWireless = plugged == BatteryManager.BATTERY_PLUGGED_WIRELESS
-        val tempTenths = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 285)
+        val tempTenths = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0)
+        val voltageMv = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0)
+        val remainingMinutes = if (isCharging && !isFull && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            runCatching {
+                val ms = batteryManager?.computeChargeTimeRemaining() ?: -1L
+                if (ms > 0L) (ms / 60_000L).toInt().coerceAtLeast(1) else null
+            }.getOrNull()
+        } else null
         val plugLabel = when (plugged) {
             BatteryManager.BATTERY_PLUGGED_WIRELESS -> "Wireless"
             BatteryManager.BATTERY_PLUGGED_USB -> "USB"
@@ -218,6 +229,8 @@ class BatteryMonitor(private val context: Context) {
             isWireless = isWireless,
             isFull = isFull,
             temperatureCelsius = tempTenths / 10f,
+            voltageMv = voltageMv,
+            chargeTimeRemainingMinutes = remainingMinutes,
             plugLabel = plugLabel
         )
     }
@@ -255,10 +268,10 @@ class CalendarProviderReader(private val context: Context) {
             context, android.Manifest.permission.READ_CALENDAR
         ) == PackageManager.PERMISSION_GRANTED
 
-    fun readUpcomingEvents(limit: Int = 4): List<CalendarEventItem> {
+    fun readUpcomingEvents(limit: Int = 12): List<CalendarEventItem> {
         if (!hasPermission()) return emptyList()
         val now = System.currentTimeMillis()
-        val end = now + 48L * 60L * 60L * 1000L
+        val end = now + 7L * 24L * 60L * 60L * 1000L
         val builder = CalendarContract.Instances.CONTENT_URI.buildUpon()
         ContentUris.appendId(builder, now)
         ContentUris.appendId(builder, end)

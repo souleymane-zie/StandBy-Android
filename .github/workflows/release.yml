@@ -70,26 +70,23 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cat <<EOF > release_notes.md
-          Version **${GITHUB_REF_NAME}** de **StandBy Android** (Kotlin + Jetpack Compose) — édition **compatible Google Play Protect** et signée avec un certificat Release dédié.
+          Version **${GITHUB_REF_NAME}** de **StandBy Android** (Kotlin + Jetpack Compose) — **100 % données réelles en direct**, **tous les modèles officiels Apple StandBy (iOS 17 → iOS 27.3) & Apple Watch**, et **compatible Google Play Protect**.
 
-          ### Correctifs Play Protect (${GITHUB_REF_NAME})
-          - Suppression des permissions et services sensibles déclenchant le blocage antifraude strict : \`BIND_NOTIFICATION_LISTENER_SERVICE\`, \`RECEIVE_BOOT_COMPLETED\`, \`FOREGROUND_SERVICE_SPECIAL_USE\`, \`POST_NOTIFICATIONS\`, \`WAKE_LOCK\` et \`ACCESS_FINE_LOCATION\`.
-          - Contrôles média universels **sans aucune permission** via \`AudioManager\` media keys (Lecture/Pause, Suivant, Précédent).
-          - Uniquement **4 permissions minimales** : \`INTERNET\`, \`ACCESS_NETWORK_STATE\`, \`ACCESS_COARSE_LOCATION\` (météo locale) et \`READ_CALENDAR\` (événements).
-          - Identifiant de package propre : \`com.souleymane.standby\`.
-          - Signature par certificat **RSA 2048 bits** dédié (\`CN=StandBy Android\`), remplaçant la clé de debug générique \`Android Debug\`.
+          ### Nouveautés ${GITHUB_REF_NAME} — Données réelles en direct (sans clé API)
+          - **Localisation & unités automatiques** : détection via Android \`LocationManager\` (\`ACCESS_COARSE_LOCATION\`) puis fallback IP (\`get.geojs.io\` / \`ipwho.is\`) — suppression des fausses données \`San Diego 67°\`. Unité \`°C\` / \`°F\` choisie automatiquement selon le pays.
+          - **Météo enrichie & Qualité de l'air** : Open-Meteo Forecast (**actuelle, ressenti, humidité, vent, UV, lever/coucher du soleil, prévisions 8h et 5 jours**) + Open-Meteo Air Quality (**AQI européen**).
+          - **Bourse & Crypto en direct** : vrais cours et courbes *sparkline* intrajournalières via Yahoo Finance v8 Chart API (\`AAPL\`, \`NVDA\`, \`BTC-USD\`, \`EURUSD=X\`, personnalisable dans *Réglages*).
+          - **Alarme réelle Android** : prochaine alarme système (\`AlarmManager.nextAlarmClock\`, sans permission) affichée directement sur les horloges.
+          - **Batterie réelle** : temps restant de charge estimé (\`BatteryManager.computeChargeTimeRemaining()\`), température et source.
+          - **Calendrier 7 jours & Horloge mondiale réelle** : villes ajoutables/supprimables via Open-Meteo Geocoding + ville locale ajoutée automatiquement. Rappels vierges par défaut (sans texte factice).
 
-          ### Toutes les fonctionnalités Apple StandBy incluses
-          - **Écran Widgets (deux Smart Stacks)** : Horloge analogique Apple (4 cadrans) + Météo Apple en direct (Open-Meteo), Horloge numérique, Météo horaire, Calendrier, Calendrier mensuel, Rappels, Batterie, Musique, Minuteur Pomodoro, Horloge mondiale et Bourse.
-          - **Écran Photos** : galerie Android Photo Picker (diaporama + Ken Burns) et 4 thèmes procéduraux (Nature, Coucher de soleil, Aurore, Minuit).
-          - **Écran Horloges plein écran (6 styles)** : Numérique, Analogique, Monde (terminateur solaire temps réel), Solaire, Flottante (3D) et À volets (\`Flip\`).
-          - **Mode nuit rouge OLED** (\`G=0, B=0\`), protection anti-marquage OLED, **écran de veille Android (\`DreamService\`)**, Live Activities et animation de charge MagSafe.
+          ### Tous les modèles Apple StandBy (iOS 17 → iOS 27.3)
+          - **5 Faces StandBy** : **Widgets** (2 Smart Stacks), **Photos** (position de l'horloge personnalisable iOS 27 : Haut droite / Haut gauche / Centrée / Masquée), **Horloges**, **Météo plein écran *(iOS 27.3)*** et **Calendrier plein écran *(iOS 27.3)***.
+          - **10 Horloges plein écran** : **Numérique**, **Analogique** (apparence **Sombre / Clair** + 6 cadrans : *Classique*, *Californie*, *Romain*, *Minimal*, *Chrono*, *Arabe-Indien*), **Monde** (terminateur solaire temps réel), **Solaire** (rayons Sunburst/Flare), **Flottante**, **Minimal Mono** *(2026)*, **Liquid Glass** *(iOS 26/27 — Clair / Teinté)*, **Chiffres Duo** *(Apple Watch)*, **Métropolitain** *(Apple Watch)* et **À volets (Flip)**.
 
-          ### Installation sur Android (8.0+)
-          1. *(Si \`v1.0.0\` était installée)* Désinstallez l'ancienne version (\`com.standby.ios\`).
-          2. Téléchargez **\`${APK_NAME}\`** ci-dessous et installez-le.
-          3. Comme l'APK est distribué hors Google Play Store, Android peut afficher l'avertissement standard *« Développeur inconnu »* : touchez **Plus de détails → Installer quand même**.
-          4. Ouvrez **StandBy**, touchez l'écran → **Réglages** → **Définir comme écran de veille Android** → **StandBy Display**.
+          ### Compatibilité Play Protect & signature
+          - Uniquement **4 permissions minimales** : \`INTERNET\`, \`ACCESS_NETWORK_STATE\`, \`ACCESS_COARSE_LOCATION\`, \`READ_CALENDAR\`.
+          - Signé avec un certificat **RSA 2048 bits** dédié (\`CN=StandBy Android\`).
 
           ### Vérification du fichier
           - **Fichier** : \`${APK_NAME}\`
