@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle outer ring -->
+    <path
+        android:pathData="M54,24 A30,30 0 1,1 53.99,24 Z"
+        android:strokeColor="#3A3A3C"
+        android:strokeWidth="1.5"
+        android:fillColor="#0B0B0D" />
+    <!-- Cardinal ticks -->
+    <path android:pathData="M54,27 L54,32" android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round" />
+    <path android:pathData="M54,76 L54,81" android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round" />
+    <path android:pathData="M27,54 L32,54" android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round" />
+    <path android:pathData="M76,54 L81,54" android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round" />
+    <!-- Hour ticks -->
+    <path android:pathData="M67.5,30.6 L65.5,34.1" android:strokeColor="#8E8E93" android:strokeWidth="1.6" android:strokeLineCap="round" />
+    <path android:pathData="M77.4,40.5 L73.9,42.5" android:strokeColor="#8E8E93" android:strokeWidth="1.6" android:strokeLineCap="round" />
+    <path android:pathData="M77.4,67.5 L73.9,65.5" android:strokeColor="#8E8E93" android:strokeWidth="1.6" android:strokeLineCap="round" />
+    <path android:pathData="M67.5,77.4 L65.5,73.9" android:strokeColor="#8E8E93" android:strokeWidth="1.6" android:strokeLineCap="round" />
+    <path android:pathData="M40.5,77.4 L42.5,73.9" android:strokeColor="#8E8E93" android:strokeWidth="1.6" android:strokeLineCap="round" />
+    <path android:pathData="M30.6,67.5 L34.1,65.5" android:strokeColor="#8E8E93" android:strokeWidth="1.6" android:strokeLineCap="round" />
+    <path android:pathData="M30.6,40.5 L34.1,42.5" android:strokeColor="#8E8E93" android:strokeWidth="1.6" android:strokeLineCap="round" />
+    <path android:pathData="M40.5,30.6 L42.5,34.1" android:strokeColor="#8E8E93" android:strokeWidth="1.6" android:strokeLineCap="round" />
+    <!-- Hour hand (~10:57) -->
+    <path android:pathData="M54,54 L46.2,40.2" android:strokeColor="#FFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round" />
+    <!-- Minute hand -->
+    <path android:pathData="M54,54 L50.8,31.5" android:strokeColor="#FFFFFF" android:strokeWidth="2.8" android:strokeLineCap="round" />
+    <!-- Orange sweeping second hand -->
+    <path android:pathData="M51.5,48.5 L62.8,73.5" android:strokeColor="#FF9F0A" android:strokeWidth="1.4" android:strokeLineCap="round" />
+    <!-- Center hub -->
+    <path
+        android:pathData="M54,51.2 A2.8,2.8 0 1,1 53.99,51.2 Z"
+        android:fillColor="#000000"
+        android:strokeColor="#FF9F0A"
+        android:strokeWidth="1.6" />
+</vector>

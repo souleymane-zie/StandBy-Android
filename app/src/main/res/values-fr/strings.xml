@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">En veille</string>
+    <string name="dream_name">Affichage En veille (StandBy)</string>
+    <string name="notification_listener_label">StandBy Musique &amp; Notifications</string>
+    <string name="settings_title">Réglages StandBy</string>
+
+    <!-- Pages -->
+    <string name="page_widgets">Widgets</string>
+    <string name="page_photos">Photos</string>
+    <string name="page_clocks">Horloges</string>
+
+    <!-- Widgets -->
+    <string name="widget_analog_clock">Horloge analogique</string>
+    <string name="widget_digital_clock">Horloge numérique</string>
+    <string name="widget_weather_current">Météo</string>
+    <string name="widget_weather_hourly">Météo horaire</string>
+    <string name="widget_calendar">Calendrier</string>
+    <string name="widget_reminders">Rappels</string>
+    <string name="widget_battery">Batterie</string>
+    <string name="widget_music">Lecture en cours</string>
+    <string name="widget_timer">Minuteur</string>
+    <string name="widget_world_clock">Horloge mondiale</string>
+    <string name="widget_date_tile">Calendrier mensuel</string>
+    <string name="widget_stocks">Bourse</string>
+
+    <!-- Clock Styles -->
+    <string name="clock_digital">Numérique</string>
+    <string name="clock_analog">Analogique</string>
+    <string name="clock_world">Monde</string>
+    <string name="clock_solar">Solaire</string>
+    <string name="clock_float">Flottante</string>
+    <string name="clock_flip">À volets</string>
+
+    <!-- Analog Dial Styles -->
+    <string name="dial_classic">Classique</string>
+    <string name="dial_minimal">Minimal</string>
+    <string name="dial_roman">Romain</string>
+    <string name="dial_chrono">Chrono</string>
+
+    <!-- Photo Themes -->
+    <string name="photo_gallery">Mes photos</string>
+    <string name="photo_nature">Nature</string>
+    <string name="photo_sunset">Coucher de soleil</string>
+    <string name="photo_aurora">Aurore</string>
+    <string name="photo_midnight">Minuit</string>
+
+    <!-- Weather Conditions -->
+    <string name="weather_sunny">Ensoleillé</string>
+    <string name="weather_clear_night">Dégagé</string>
+    <string name="weather_partly_cloudy">Partiellement nuageux</string>
+    <string name="weather_cloudy">Nuageux</string>
+    <string name="weather_fog">Brouillard</string>
+    <string name="weather_drizzle">Bruine</string>
+    <string name="weather_rain">Pluie</string>
+    <string name="weather_snow">Neige</string>
+    <string name="weather_thunderstorm">Orage</string>
+    <string name="weather_high_low">H:%1$d° L:%2$d°</string>
+    <string name="weather_feels_like">Ressenti %1$d°</string>
+    <string name="weather_tap_refresh">Appuyez pour actualiser</string>
+
+    <!-- Calendar / Reminders / Music / Timer / Battery -->
+    <string name="calendar_no_events">Plus d\'événements aujourd\'hui</string>
+    <string name="calendar_grant_permission">Autorisez le Calendrier dans les Réglages</string>
+    <string name="reminders_title">Rappels</string>
+    <string name="reminders_empty">Tout est terminé</string>
+    <string name="reminders_add_hint">Nouveau rappel…</string>
+    <string name="battery_charging">En charge</string>
+    <string name="battery_wireless">Charge sans fil</string>
+    <string name="battery_on_battery">Sur batterie</string>
+    <string name="battery_full">Chargée</string>
+    <string name="music_not_playing">Aucune lecture</string>
+    <string name="music_enable_access">Autorisez l\'accès aux notifications pour la musique</string>
+    <string name="timer_label">Minuteur</string>
+    <string name="timer_done">Terminé</string>
+    <string name="timer_start">Démarrer</string>
+    <string name="timer_pause">Pause</string>
+    <string name="timer_reset">Réinitialiser</string>
+    <string name="today_label">Aujourd\'hui</string>
+
+    <!-- HUD & Customization -->
+    <string name="customize">Personnaliser</string>
+    <string name="done">OK</string>
+    <string name="night_mode">Mode nuit</string>
+    <string name="settings">Réglages</string>
+    <string name="edit_left_stack">Pile gauche</string>
+    <string name="edit_right_stack">Pile droite</string>
+    <string name="smart_rotate">Rotation intelligente</string>
+    <string name="smart_rotate_desc">Affiche automatiquement Musique ou Minuteur quand actifs</string>
+    <string name="add_widget">Ajouter un widget</string>
+    <string name="choose_photos">Choisir des photos</string>
+    <string name="slideshow_interval">Diaporama</string>
+    <string name="color_label">Couleur d\'accent</string>
+    <string name="dial_style_label">Style de cadran</string>
+    <string name="tap_to_preview">Touchez pour afficher</string>
+
+    <!-- Settings Screen -->
+    <string name="section_display">Affichage</string>
+    <string name="section_night_mode">Mode nuit rouge</string>
+    <string name="section_clock">Horloge et Météo</string>
+    <string name="section_system">Intégration système</string>
+    <string name="section_privacy">Notifications et confidentialité</string>
+
+    <string name="setting_screen_saver">Définir comme écran de veille Android</string>
+    <string name="setting_screen_saver_desc">Active StandBy automatiquement pendant la charge</string>
+    <string name="setting_notification_access">Accès Musique &amp; Notifications</string>
+    <string name="setting_notification_access_desc">Affiche le lecteur multimédia et les bannières StandBy</string>
+    <string name="setting_auto_launch">Lancement auto en charge + paysage</string>
+    <string name="setting_auto_launch_desc">Détecte l\'orientation horizontale quand le chargeur est branché</string>
+    <string name="setting_location_perm">Localisation (Météo)</string>
+    <string name="setting_calendar_perm">Accès au Calendrier</string>
+    <string name="setting_search_city">Ville météo</string>
+    <string name="setting_search_city_hint">Rechercher (ex: Abidjan, Paris, San Diego)</string>
+    <string name="setting_use_gps">Utiliser la position GPS actuelle</string>
+    <string name="setting_unit_celsius">Température en Celsius (°C)</string>
+    <string name="setting_24_hour">Format 24 heures</string>
+    <string name="setting_smooth_sweep">Trotteuse fluide</string>
+    <string name="setting_burn_in">Protection anti-marquage OLED</string>
+    <string name="setting_burn_in_desc">Léger décalage périodique des pixels</string>
+    <string name="setting_dim_brightness">Luminosité StandBy</string>
+    <string name="setting_night_mode_type">Activation</string>
+    <string name="setting_night_auto">Auto (capteur de lumière)</string>
+    <string name="setting_night_scheduled">Programmé</string>
+    <string name="setting_night_always">Toujours actif</string>
+    <string name="setting_night_off">Désactivé</string>
+    <string name="setting_night_threshold">Seuil de luminosité (lux)</string>
+    <string name="setting_night_schedule">Horaire</string>
+    <string name="setting_tap_preview">Aperçu au toucher uniquement</string>
+    <string name="setting_tap_preview_desc">Masque le contenu jusqu\'au toucher de la bannière</string>
+    <string name="setting_show_notifications">Afficher les notifications plein écran</string>
+    <string name="setting_demo_notification">Tester une notification</string>
+    <string name="back">Retour</string>
+    <string name="close">Fermer</string>
+    <string name="search">Rechercher</string>
+    <string name="granted">Autorisé</string>
+    <string name="grant">Autoriser</string>
+    <string name="open">Ouvrir</string>
+    <string name="charging_monitor_channel">Moniteur de charge StandBy</string>
+    <string name="charging_monitor_title">StandBy prêt</string>
+    <string name="charging_monitor_text">Tournez le téléphone à l\'horizontale pour lancer StandBy</string>
+    <string name="notification_sample_title">Messages</string>
+    <string name="notification_sample_body">Le mode En veille Apple est actif et prêt.</string>
+</resources>
